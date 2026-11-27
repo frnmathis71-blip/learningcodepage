@@ -340,7 +340,69 @@ Retour arrière : `git checkout <tag précédent>` sur le serveur.
 
 ---
 
-## 9. Feuille de route
+## 9. Parcours japonais (kana) en détail
+
+Objectif : connaître **tous** les hiragana et katakana par cœur (lecture,
+écriture, oreille), **ligne par ligne** du tableau, jamais tout d'un coup.
+Programme : 25 leçons de hiragana + 21 de katakana (liste complète dans la
+demande du 27/11, reprise telle quelle dans `content/langues/japonais/kana/`).
+
+### 9.1 Une leçon de ligne
+
+`[Cours N°X : la ligne K, か き く け こ]` — généré en grande partie depuis
+les données (`::kana`, `::trace`, `::son`, `::mots`) :
+
+- fiche de chaque caractère : grand affichage, romaji, **son**, **tracé animé** ;
+- moyen mnémotechnique (écrit pour ce site) ;
+- exceptions de prononciation de la ligne (し = shi, ち = chi, つ = tsu, ふ = fu) ;
+- caractères **déjà vus** qui ressemblent aux nouveaux (champ `similar`) ;
+- mots utilisant uniquement les lignes apprises (vérifié par les tests) ;
+- mini-résumé : la ligne seule, à mémoriser.
+- Katakana : le hiragana correspondant affiché à côté (champ `counterpart`).
+
+### 9.2 L'exercice d'une ligne : 10 étapes, du plus facile au plus dur
+
+| # | Étape | Moteur | Génération |
+|---|---|---|---|
+| 1 | Découverte guidée : tracer chaque caractère 3 fois, modèle en transparence | `trace` (mode guidé) | items de la ligne × 3 |
+| 2 | QCM caractère → romaji (nouvelle ligne seule) | `qcm` | `ask: kana` |
+| 3 | QCM romaji **ou son** → caractère | `qcm` | `ask: romaji` ou `ask: son` |
+| 4 | Saisie en romaji, dans le désordre (variantes acceptées) | `saisie` | `accept` |
+| 5 | Écoute : un son, retrouver le caractère | `audio` | fichiers audio |
+| 6 | Tracé libre, sans modèle (ordre et sens vérifiés) | `trace` (mode libre) | items de la ligne |
+| 7 | Révision cumulative : ~70 % nouvelle ligne, ~30 % lignes précédentes, **pondérée par les erreurs** | `qcm` + `saisie` | `review: weighted` |
+| 8 | Lecture de mots (nouvelle ligne + anciennes) | `lecture` | `mots.yaml` |
+| 9 | Mise en situation (fil rouge : voyage au Japon) | `lecture` + `qcm` écrits à la main | — |
+| 10 | **Test de maîtrise** : 20 questions mélangées, **≥ 90 %** pour débloquer la ligne suivante ; sinon, entraînement ciblé sur les caractères ratés | `test` (QCM + saisie + écoute) | — |
+
+Chaque étape réussie est **enregistrée** : on peut faire l'exercice en
+plusieurs fois et reprendre là où on s'est arrêté.
+
+Toutes les 4 ou 5 lignes, un `[Exercice récapitulatif]` : toutes les lignes
+vues, **défi chronométré** (`defi`, record personnel), **jeu de paires**
+(`association`), mise en situation plus longue.
+
+### 9.3 Mémorisation à long terme
+
+- **Maîtrise par caractère** (Leitner 6 boîtes, déjà en place localement).
+- **Révision du jour** (5–10 min) : les caractères dont l'échéance est
+  passée, toutes lignes confondues, en priorité ceux qu'on rate le plus.
+- **Tableau-poster** des kanas, consultable à tout moment : case colorée
+  (non vu / en cours / maîtrisé) ; un clic montre le tracé animé et joue le son.
+- **Tableau à remplir** : le tableau vide, retrouver chaque caractère de
+  mémoire, par ligne ou en entier.
+- Romaji masquable (déjà en place).
+
+### 9.4 Données à ajouter
+
+| Donnée | Source | Licence |
+|---|---|---|
+| Tracés (ordre, sens des traits) | **KanjiVG** : un SVG par kana, converti au build en JSON léger | CC BY-SA 3.0 (attribution, partage dans les mêmes conditions) |
+| Sons | à décider (question n°1) | selon la source |
+| Katakana, dakuten, yōon, petits caractères | à saisir dans `kana.yaml` | — |
+| Mots par ligne, mises en situation | à écrire, vérifiés par les tests | — |
+
+## 10. Feuille de route
 
 | Étape | Contenu | État |
 |---|---|---|
