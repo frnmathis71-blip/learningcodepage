@@ -1,0 +1,15 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Sécurité : si le dossier racine du site pointe par erreur sur la racine du
+#  dépôt (learningcode/ au lieu de learningcode/www/), on redirige TOUT vers
+#  www/ : le code source et le dossier .git ne sont jamais visibles.
+#  Quand le dossier racine est bien learningcode/www, ce fichier est ignoré
+#  (www/.htaccess a ses propres règles de réécriture).
+# ════════════════════════════════════════════════════════════════════════════
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(?!www/)(.*)$ www/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>
