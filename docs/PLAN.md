@@ -3,6 +3,12 @@
 > Site d'apprentissage et d'entraînement à TypeScript (puis PHP, Python, SQL…),
 > hébergé sur un mutualisé OVH (PHP 8 + MySQL, accès SSH, sans Node.js côté serveur).
 
+> **Mise à jour après vos réponses (étape 1 validée)** : site **personnel**
+> (un seul utilisateur, inscription fermée, pas de statistiques anonymes),
+> sous-domaine `learningcode.codenyr.fr`, offre OVH Perso avec SSH et PHP 8.4,
+> front en **React + Vite** (le plus utilisé en entreprise), apprenant en BTS
+> SIO SLAM sans bases JavaScript (comparaisons avec PHP dans les cours).
+
 Ce document décrit l'architecture, l'arborescence, le schéma de base et les choix
 techniques. Il sert de référence pour toutes les étapes suivantes. Les points
 marqués **[À VÉRIFIER EN ÉTAPE 2]** dépendent de votre offre OVH et seront testés
@@ -15,7 +21,7 @@ dès la mise en ligne du MVP.
 ```
 ┌──────────────────────────── Navigateur de l'élève ────────────────────────────┐
 │                                                                               │
-│  Pages statiques (HTML/CSS)  ──►  Îlots interactifs (Preact)                  │
+│  Application React (Vite)  ──►  pages chargées à la demande (React.lazy)      │
 │        │                              │                                       │
 │        │                              ├─ Monaco Editor (édition + erreurs TS) │
 │        │                              │                                       │
@@ -50,29 +56,22 @@ avec un mutualisé, et c'est aussi la meilleure posture de sécurité.
 
 ## 2. Choix techniques justifiés
 
-### 2.1 Front : Astro (basé sur Vite) + Preact pour les parties interactives
+### 2.1 Front : React + Vite (SPA), en TypeScript
 
-Vous demandiez Vite, avec un framework léger seulement si justifié. Ma
-recommandation : **Astro**, qui *est* un outil construit sur Vite, en mode
-100 % statique.
+Choix demandé : **le plus utilisé en entreprise et le plus accessible pour
+apprendre**. C'est **React** (de loin la bibliothèque front la plus demandée
+dans les offres d'emploi), construit avec **Vite**, avec **React Router** pour
+la navigation.
 
-| Besoin du projet | Ce qu'apporte Astro |
+| Besoin du projet | Solution |
 |---|---|
-| Cours lus sur mobile, chargement rapide | Chaque cours devient une vraie page HTML générée à la compilation, **0 Ko de JS** par défaut. |
-| Référencement Google des cours | Pages HTML complètes (une SPA serait quasi invisible). |
-| Monaco seulement sur les pages d'exercice | Système d'« îlots » : on hydrate un composant uniquement là où il est placé, chargé à la demande. |
-| Contenu séparé du code (Markdown + YAML) | « Content collections » : Astro lit `/content/**`, valide le front-matter avec un schéma **Zod** et génère les pages. Ajouter un dossier = une nouvelle leçon, sans toucher au code. |
-| Recherche dans les cours | Index de recherche généré à la compilation (MiniSearch), interrogé côté navigateur. |
+| Monaco et le compilateur seulement sur les pages d'exercice | `React.lazy()` + `import()` : chaque page lourde est un fichier séparé, téléchargé à la demande. |
+| Contenu séparé du code (Markdown + YAML) | Un **plugin Vite** (`front/build/content-plugin.ts`) lit `/content` au build, valide avec **Zod**, convertit le Markdown en HTML. Ajouter un dossier = une nouvelle leçon. |
+| Lecture rapide sur mobile | Le cours est du HTML pré-généré ; la page de cours ne charge ni Monaco ni le compilateur. |
+| Référencement Google | Inutile : site personnel (`robots.txt` interdit l'indexation). Une SPA convient donc parfaitement. |
 
-Pour les composants interactifs (éditeur, tableau de bord, formulaires, admin),
-**Preact** (~4 Ko) : syntaxe JSX typée, composants réutilisables, bien plus
-maintenable que du DOM manipulé à la main dès qu'il y a de l'état (tentatives,
-indices, connexion…).
-
-> Alternative possible : Vite « pur » en SPA + Preact. Plus simple à comprendre
-> au début, mais moins bon pour le référencement et la vitesse de lecture sur
-> mobile, et il faudrait réécrire nous-mêmes la génération des pages à partir du
-> Markdown. **Voir la question n°4.**
+Pourquoi pas Next.js (très utilisé aussi) ? Son intérêt principal est le rendu
+côté serveur… qui exige Node.js sur le serveur, impossible sur un mutualisé.
 
 ### 2.2 Éditeur : Monaco Editor, auto-hébergé
 
@@ -86,8 +85,12 @@ indices, connexion…).
 
 ### 2.3 Compilation : `typescript` dans un Web Worker dédié
 
-On charge le paquet officiel `typescript` (API du compilateur, version épinglée)
-dans **notre propre** Worker, en plus de celui de Monaco. Pourquoi ne pas
+On charge le paquet officiel `typescript` **6.0** (API du compilateur, version
+épinglée) dans **notre propre** Worker. Pourquoi pas la 7 ? TypeScript 7 est
+une réécriture en Go, distribuée sous forme de programmes natifs (Windows,
+Linux…) : elle ne fonctionne pas dans un navigateur. La 6.0 est la dernière
+version écrite en JavaScript, et le langage est le même. Les messages d'erreur
+sont affichés **en français**. Le Worker est chargé, en plus de celui de Monaco. Pourquoi ne pas
 réutiliser celui de Monaco ?
 
 1. **Le runner ne dépend pas de l'éditeur** : le même code de validation tourne
@@ -119,7 +122,8 @@ Chaîne d'exécution :
    répond plus.
 4. `console.log/warn/error` sont remplacés dans le Worker pour **capturer** les
    sorties (avec un formatage lisible des objets) et les renvoyer à la page.
-5. La page `sandbox.html` a sa propre CSP très stricte (`connect-src 'none'` :
+5. La page `sandbox/index.html` (+ `runtime.js`, écrit en JavaScript simple
+   vérifié par `// @ts-check`) a sa propre CSP très stricte (`connect-src 'none'` :
    le code de l'élève ne peut pas faire de requêtes réseau, sauf exercices
    `fetch` qui utiliseront un faux `fetch` simulé — leçon 18).
 
@@ -282,20 +286,18 @@ si ce contrôle échoue.
 
 ```
 learningcodepage/
-├─ front/                         # site statique (Astro + Preact + TypeScript)
-│  ├─ astro.config.mjs
+├─ front/                         # site statique (React + Vite + TypeScript)
+│  ├─ vite.config.ts
+│  ├─ build/                      # plugin Vite du contenu (lecture /content, Markdown → HTML, Zod)
 │  ├─ package.json
 │  ├─ tsconfig.json
 │  ├─ public/
 │  │  ├─ .htaccess                # HTTPS, réécriture, en-têtes, cache (copié tel quel dans le build)
-│  │  ├─ .ovhconfig               # version de PHP
-│  │  ├─ sandbox/sandbox.html     # page de l'iframe d'exécution (CSP dédiée)
+│  │  ├─ sandbox/                 # iframe d'exécution : index.html, runtime.js, .htaccess (CSP dédiée)
 │  │  └─ robots.txt, favicon…
 │  └─ src/
-│     ├─ content.config.ts        # schémas Zod du contenu
-│     ├─ pages/                   # routes : index, [language]/[lesson], bac-a-sable, tableau-de-bord, compte/*, admin/*, legal/*
-│     ├─ layouts/                 # gabarit HTML commun (thème, navigation, accessibilité)
-│     ├─ components/              # composants Preact (ExercisePanel, Hints, Quiz, Dashboard…)
+│     ├─ pages/                   # pages : accueil, parcours, cours, exercice, bac à sable (+ tableau de bord, compte, admin…)
+│     ├─ components/              # composants React (Layout, CodeEditor, OutputPanel…)
 │     ├─ editor/                  # chargement et configuration de Monaco
 │     ├─ runners/
 │     │  ├─ core/                 # interface LanguageRunner, types communs, protocole des messages
@@ -314,7 +316,7 @@ learningcodepage/
 │  └─ tests/                      # PHPUnit
 ├─ content/                       # cours et exercices (voir §3)
 ├─ deploy/
-│  ├─ deploy.sh                   # build + tests + rsync + migrations + bascule (étape 7)
+│  ├─ deploy.sh                   # tests + build + envoi SSH + bascule (+ migrations à l'étape 7)
 │  ├─ rollback.sh
 │  └─ deploy.env.example          # hôte SSH, chemins (sans secret)
 ├─ docs/                          # ce plan, guide de déploiement, guide « nouveau langage »
@@ -326,7 +328,7 @@ learningcodepage/
 
 ## 5. Arborescence sur le serveur OVH
 
-Organisation par « releases » (comme Capistrano/Deployer) : chaque déploiement
+Organisation par « releases » (testée en local avec Apache + lien symbolique) (comme Capistrano/Deployer) : chaque déploiement
 crée un nouveau dossier, puis un lien symbolique `current` bascule dessus d'un
 coup. **Revenir en arrière = refaire pointer `current` sur la release
 précédente** (une seconde).
@@ -338,7 +340,7 @@ précédente** (une seconde).
 │  ├─ releases/
 │  │  ├─ 20261127-153000/
 │  │  │  ├─ public/                   # ← racine web du domaine (via « current »)
-│  │  │  │  ├─ index.html, typescript/…, assets/… (build Astro)
+│  │  │  │  ├─ index.html, assets/…, sandbox/… (build Vite)
 │  │  │  │  ├─ api/index.php          # 3 lignes : charge ../../app/bootstrap.php
 │  │  │  │  ├─ .htaccess
 │  │  │  │  └─ .ovhconfig
@@ -357,7 +359,7 @@ précédente** (une seconde).
 Dans l'espace client OVH (Hébergement → Multisite), le **dossier racine** du
 domaine sera `learningcode/current/public`. **[À VÉRIFIER EN ÉTAPE 2]** : qu'Apache
 d'OVH suit bien le lien symbolique `current` pour la racine du multisite. Si ce
-n'est pas le cas, plan B : `rsync` direct dans un dossier fixe + copie de
+n'est pas le cas, plan B : envoi direct dans un dossier fixe + copie de
 sauvegarde de la version précédente pour le retour arrière.
 
 Le code PHP (`app/`), `vendor/`, la configuration et les sauvegardes sont **hors
@@ -367,14 +369,16 @@ de la racine web** : même une erreur de `.htaccess` ne pourrait pas les exposer
 
 ## 6. Déploiement (principes — le pas-à-pas détaillé arrive à l'étape 2)
 
-### 6.1 Pourquoi `rsync` plutôt que `git pull` sur le serveur
+### 6.1 Pourquoi un envoi d'archive plutôt que `git pull` sur le serveur
 
 Le serveur n'a pas Node.js : il ne peut pas construire le front. Il faudrait de
 toute façon envoyer le build. Le plus simple et le plus fiable :
 
 1. sur votre ordinateur : `npm run build` (front), `composer install --no-dev`
    (back), `npm run content:check` + tests ;
-2. `rsync` du résultat vers une nouvelle release via SSH ;
+2. envoi du résultat vers une nouvelle release via SSH, sous forme d'archive
+   (`tar … | ssh … tar -x`) : `rsync` n'existe pas dans Git Bash sous Windows,
+   alors que `tar` et `ssh` y sont fournis ;
 3. via SSH : lien vers `shared/config.php`, `php app/bin/migrate.php`, bascule
    de `current`, suppression des vieilles releases.
 
@@ -403,7 +407,7 @@ Clé `ed25519` générée en local, clé publique ajoutée à
 Sur les offres OVH avec SSH, PHP en ligne de commande est disponible, et on peut
 télécharger `composer.phar` dans son home puis lancer
 `php composer.phar install --no-dev`. **Mais je recommande de construire
-`vendor/` en local et de l'envoyer avec `rsync`** : c'est déterministe (mêmes
+`vendor/` en local et de l'envoyer avec le reste** : c'est déterministe (mêmes
 versions que testées), plus rapide, et ça ne dépend pas de la version de PHP
 utilisée par le terminal SSH (qui peut différer de celle du site). Nous
 vérifierons quand même en étape 2 que la commande fonctionne, comme solution de
@@ -496,10 +500,9 @@ lc_user_badges (
   PRIMARY KEY (user_id, badge_slug)                   -- définitions dans content/badges.yaml
 )
 
--- Statistiques (admin : où les élèves bloquent) --------------------------
+-- Statistiques (admin : où je bloque le plus) ----------------------------
 lc_attempts (
   id PK, user_id NULL → lc_users ON DELETE SET NULL,
-  anon_id CHAR(32) NULL,                              -- identifiant aléatoire anonyme (sans compte)
   language, exercise_slug,
   passed BOOLEAN, failure_kind VARCHAR(40) NULL,      -- 'compile', 'test', 'timeout', 'runtime'
   duration_ms INT UNSIGNED, created_at,
@@ -543,7 +546,7 @@ requête qui modifie quelque chose.
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET  | `/csrf` | obtenir le jeton CSRF de la session |
-| POST | `/auth/register`, `/auth/login`, `/auth/logout` | comptes |
+| POST | `/auth/login`, `/auth/logout` | connexion (le compte est créé en SSH : `php bin/create-user.php`, inscription fermée) |
 | POST | `/auth/forgot`, `/auth/reset` | mot de passe oublié |
 | GET  | `/me` | utilisateur connecté + préférences |
 | GET/PUT | `/progress[/{language}]` | progression |
@@ -565,7 +568,7 @@ requête qui modifie quelque chose.
 - CSRF : jeton par session, vérifié en temps constant (`hash_equals`).
 - XSS : le Markdown est converti en HTML **à la compilation** (contenu de
   confiance, écrit par vous) ; toute donnée utilisateur affichée passe par
-  l'échappement de Preact ; CSP stricte sans `unsafe-eval` sur le site.
+  l'échappement automatique de React ; CSP stricte sans `unsafe-eval` sur le site.
 - SQL : PDO, `ATTR_EMULATE_PREPARES=false`, requêtes préparées exclusivement.
 - Limitation de débit en base (connexion : par IP et par e-mail ; API : par IP).
 - CSP compatible Monaco (esquisse) :
@@ -589,7 +592,21 @@ requête qui modifie quelque chose.
 
 ---
 
-## 11. Feuille de route
+## 11. Adaptation du programme à votre profil
+
+Sans bases en JavaScript, le programme TypeScript reste celui demandé (1 → 21),
+mais :
+
+- chaque cours introduit **au moment où il en a besoin** la syntaxe JavaScript
+  utile (variables, conditions, boucles, fonctions fléchées, tableaux, objets),
+  dans des encadrés « Et en JavaScript ? » ;
+- des encadrés « Comparaison avec PHP » s'appuient sur ce que vous connaissez
+  du BTS SIO SLAM (types de PHP 8, classes, interfaces…) ;
+- **proposition** : 2 leçons de « mise à niveau JavaScript » (0a : variables,
+  conditions, boucles, fonctions ; 0b : tableaux, objets, méthodes `map`,
+  `filter`, `find`) à insérer avant la leçon 2. À valider avant l'étape 5.
+
+## 12. Feuille de route
 
 | Étape | Contenu | Livrable testable |
 |---|---|---|

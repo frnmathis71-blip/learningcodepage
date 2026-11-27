@@ -1,0 +1,47 @@
+number: 1
+title: "Premiers bugs attrapés dans TaskFlow"
+type: exercise
+story: |
+  Vous lancez **TaskFlow**, une petite application de gestion de tâches. C'est
+  le fil rouge de tout le parcours : leçon après leçon, elle va s'enrichir
+  (statuts, priorités, filtres, sauvegarde…).
+
+  Un ami a écrit le tout premier fichier du projet en JavaScript, puis l'a
+  renommé en `.ts`. Résultat : TypeScript a immédiatement repéré **trois
+  bugs** qui seraient passés inaperçus en JavaScript.
+instructions: |
+  Corrigez les **trois erreurs** signalées en rouge dans l'éditeur (survolez
+  une ligne soulignée pour lire le message), sans changer le comportement prévu :
+
+  1. `taskCount` doit être un **nombre** qui vaut `0`.
+  2. `countWords` doit renvoyer le **nombre de mots** d'un texte.
+  3. L'appel à `describeTask` doit utiliser une priorité **numérique** : `1`.
+
+  Puis cliquez sur **Exécuter** pour voir le résultat dans la console, et sur
+  **Vérifier** pour lancer les tests automatiques.
+
+  *Interdits : `any` et `// @ts-ignore`. On corrige, on ne cache pas !*
+validation:
+  - kind: compile-ok
+  - kind: forbid
+    patterns: [any, ts-ignore]
+  - kind: runtime
+hints:
+  - "Erreur 1 : `\"0\"` (avec guillemets) est un texte. Un nombre s'écrit sans guillemets."
+  - "Erreur 2 : lisez bien le nom de la propriété… La longueur d'un tableau s'obtient avec `length`."
+  - "Erreur 3 : la fonction attend `priority: number`. Remplacez `\"haute\"` par le nombre `1`."
+solutionAfterAttempts: 3
+solutionNotes: |
+  Les trois erreurs sont des bugs **classiques** en JavaScript :
+
+  - `"0"` au lieu de `0` : en JavaScript, `"0" + 1` donne `"01"` (collage de
+    texte) et non `1`. TypeScript refuse de mettre un `string` dans une variable
+    déclarée `number` (erreur **TS2322**).
+  - `lenght` au lieu de `length` : en JavaScript, une propriété mal orthographiée
+    vaut simplement `undefined`, sans erreur. TypeScript connaît les propriétés
+    d'un tableau et signale la faute (erreur **TS2551**, avec une suggestion !).
+  - `"haute"` au lieu d'un nombre : TypeScript vérifie que chaque argument
+    correspond au type du paramètre (erreur **TS2345**).
+
+  À retenir : ces trois bugs ont été trouvés **sans exécuter le code**.
+timeoutMs: 3000

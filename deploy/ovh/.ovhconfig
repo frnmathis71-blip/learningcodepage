@@ -1,0 +1,11 @@
+; Modèle de configuration OVH (copie de référence).
+; Le vrai fichier est ~/.ovhconfig, à la racine de l'hébergement : il
+; s'applique à tous les sites hébergés. Ne le remplacez qu'en connaissance de cause.
+app.engine=php
+; Version de PHP utilisée par le site (et normalement par le terminal SSH)
+app.engine.version=8.4
+; Pare-feu applicatif d'OVH (none ou security)
+http.firewall=none
+; production : active le cache d'opcodes, masque les erreurs PHP à l'écran
+environment=production
+container.image=stable64

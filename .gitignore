@@ -11,3 +11,4 @@ deploy/deploy.env
 # Divers
 .DS_Store
 *.log
+deploy/.build/

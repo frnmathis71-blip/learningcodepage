@@ -1,0 +1,82 @@
+/**
+ * Affiche le résultat d'une exécution ou d'une vérification :
+ * erreurs de compilation, sorties de console.log, résultats des tests.
+ */
+import type { Diagnostic, RunResult, ValidationReport } from '../runners/core/types';
+import { t } from '../i18n';
+
+export function DiagnosticsList({ diagnostics, mainFile }: { diagnostics: Diagnostic[]; mainFile: string }) {
+  const errors = diagnostics.filter((d) => d.severity === 'error');
+  if (errors.length === 0) return null;
+  return (
+    <section className="output-block" aria-label={t('diagnostics.title')}>
+      <h3>{t('diagnostics.title')}</h3>
+      <ul className="diagnostics">
+        {errors.map((d, i) => (
+          <li key={i}>
+            <span className="diag-pos">
+              {d.file === mainFile ? '' : `${d.file} `}ligne {d.line}, col. {d.column}
+            </span>{' '}
+            <code className="diag-code">TS{d.code}</code> {d.message}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function ConsoleOutput({ run }: { run: RunResult | undefined }) {
+  return (
+    <section className="output-block" aria-label={t('console.title')}>
+      <h3>{t('console.title')}</h3>
+      <div className="console" role="log">
+        {!run || (run.logs.length === 0 && !run.runtimeError && !run.timedOut) ? (
+          <p className="console-empty">{t('console.empty')}</p>
+        ) : (
+          <>
+            {run.logs.map((l, i) => (
+              <pre key={i} className={`console-line console-${l.level}`}>
+                {l.text}
+              </pre>
+            ))}
+            {run.runtimeError && (
+              <pre className="console-line console-error">{t('console.runtimeError', { message: run.runtimeError })}</pre>
+            )}
+            {run.timedOut && <pre className="console-line console-error">{t('console.timeout', { ms: run.durationMs })}</pre>}
+          </>
+        )}
+        {run && !run.timedOut && <p className="console-meta">{t('console.duration', { ms: run.durationMs })}</p>}
+      </div>
+    </section>
+  );
+}
+
+export function ReportView({ report }: { report: ValidationReport }) {
+  return (
+    <section className="output-block" aria-label={t('tests.title')}>
+      <p className={`verdict ${report.passed ? 'verdict-ok' : 'verdict-ko'}`} role="status">
+        {report.passed ? '✅ ' + t('exercise.success') : '❌ ' + t('exercise.failure')}
+      </p>
+      <ul className="outcomes">
+        {report.outcomes.map((o, i) => (
+          <li key={i} className={o.passed ? 'ok' : 'ko'}>
+            <span aria-hidden="true">{o.passed ? '✔' : '✘'}</span> {o.message}
+          </li>
+        ))}
+      </ul>
+      {report.run && report.run.tests.length > 0 && (
+        <>
+          <h3>{t('tests.title')}</h3>
+          <ul className="tests">
+            {report.run.tests.map((tr, i) => (
+              <li key={i} className={tr.passed ? 'ok' : 'ko'}>
+                <span aria-hidden="true">{tr.passed ? '✔' : '✘'}</span> {tr.name}
+                {tr.message && <div className="test-message">{tr.message}</div>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}

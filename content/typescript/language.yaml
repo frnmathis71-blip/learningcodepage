@@ -1,0 +1,7 @@
+# Description du langage. Ajouter un langage = créer un dossier comme celui-ci.
+id: typescript
+title: TypeScript
+description: "Du JavaScript avec des types : le langage le plus utilisé pour les applications web professionnelles."
+runner: typescript        # voir front/src/runners/registry.ts
+editorLanguage: typescript
+order: 1

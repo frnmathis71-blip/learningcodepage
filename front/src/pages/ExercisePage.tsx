@@ -1,0 +1,217 @@
+/**
+ * [Exercice N°X : Titre] — page d'exercice.
+ *
+ * Gauche : mise en situation, énoncé, indices, solution, résultats.
+ * Droite : éditeur Monaco + boutons + console.
+ *
+ * Toute la logique de compilation/exécution passe par l'interface
+ * LanguageRunner : cette page fonctionnera telle quelle pour Python ou SQL.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { LazyCodeEditor } from '../components/LazyCodeEditor';
+import { ConsoleOutput, DiagnosticsList, ReportView } from '../components/OutputPanel';
+import { t } from '../i18n';
+import { getLanguage, type ExerciseData, type LanguageData } from '../lib/content';
+import { codeStore, exerciseStore, type ExerciseState } from '../lib/storage';
+import { useAutosave } from '../lib/useAutosave';
+import { useLesson } from '../lib/useLesson';
+import type { CompileResult, LanguageRunner, RunResult, ValidationReport } from '../runners/core/types';
+import { getRunner } from '../runners/registry';
+import { NotFoundPage } from './NotFoundPage';
+
+export default function ExercisePage() {
+  const { language = '', slug = '' } = useParams();
+  const lang = getLanguage(language);
+  const state = useLesson(language, slug);
+  if (!lang) return <NotFoundPage />;
+  if (state.status === 'loading') return <p className="page">{t('lesson.loading')}</p>;
+  if (state.status === 'missing' || !state.lesson.exercise) return <p className="page">{t('lesson.notFound')}</p>;
+  return <Exercise key={slug} lang={lang} slug={slug} exercise={state.lesson.exercise} />;
+}
+
+type Output =
+  | { kind: 'none' }
+  | { kind: 'run'; compile: CompileResult; run?: RunResult }
+  | { kind: 'check'; report: ValidationReport };
+
+function Exercise({ lang, slug, exercise }: { lang: LanguageData; slug: string; exercise: ExerciseData }) {
+  const language = lang.meta.id;
+  const [code, setCode] = useState(() => codeStore.get(language, slug) ?? exercise.starter);
+  const [progress, setProgress] = useState<ExerciseState>(() => exerciseStore.get(language, slug));
+  const [output, setOutput] = useState<Output>({ kind: 'none' });
+  const [busy, setBusy] = useState<false | 'engine' | 'working'>(false);
+  const [showSolution, setShowSolution] = useState(false);
+  const runnerRef = useRef<LanguageRunner | null>(null);
+
+  useEffect(() => {
+    document.title = `${exercise.title} · ${t('app.name')}`;
+  }, [exercise.title]);
+
+  // Préchargement du compilateur en arrière-plan dès l'ouverture de la page.
+  useEffect(() => {
+    getRunner(lang.meta.runner).then((r) => {
+      runnerRef.current = r;
+      void r.load();
+    });
+  }, [lang.meta.runner]);
+
+  // Sauvegarde automatique, 500 ms après la dernière frappe (anti-rafale).
+  useAutosave(code, (value) => codeStore.set(language, slug, value));
+
+  const update = (patch: Partial<ExerciseState>): void => setProgress(exerciseStore.update(language, slug, patch));
+
+  const withRunner = async (fn: (r: LanguageRunner) => Promise<void>): Promise<void> => {
+    setBusy(runnerRef.current ? 'working' : 'engine');
+    try {
+      const runner = runnerRef.current ?? (runnerRef.current = await getRunner(lang.meta.runner));
+      setBusy('working');
+      await fn(runner);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** « Exécuter » : compile le code seul et l'exécute (sans les tests). */
+  const run = useCallback(
+    () =>
+      withRunner(async (runner) => {
+        const compile = await runner.compile([{ name: runner.mainFile, content: code }]);
+        const result = compile.ok ? await runner.run(compile, { timeoutMs: exercise.timeoutMs }) : undefined;
+        setOutput({ kind: 'run', compile, run: result });
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [code, exercise.timeoutMs],
+  );
+
+  /** « Vérifier » : applique toutes les règles de l'exercice. Compte une tentative. */
+  const check = () =>
+    withRunner(async (runner) => {
+      const report = await runner.test(code, {
+        tests: exercise.tests,
+        validation: exercise.validation,
+        timeoutMs: exercise.timeoutMs,
+      });
+      update({
+        attempts: progress.attempts + 1,
+        ...(report.passed && !progress.completedAt ? { completedAt: new Date().toISOString() } : {}),
+      });
+      setOutput({ kind: 'check', report });
+    });
+
+  const reset = () => {
+    if (!window.confirm(t('exercise.resetConfirm'))) return;
+    setCode(exercise.starter);
+    codeStore.clear(language, slug);
+    setOutput({ kind: 'none' });
+  };
+
+  const solutionUnlocked = progress.completedAt !== null || progress.attempts >= exercise.solutionAfterAttempts;
+  const attemptsLeft = Math.max(0, exercise.solutionAfterAttempts - progress.attempts);
+
+  return (
+    <div className="exercise-layout">
+      <section className="exercise-brief" aria-labelledby="exercise-title">
+        <p className="breadcrumb">
+          <Link to={`/${language}/${slug}`}>← {t('exercise.backToCourse')}</Link>
+        </p>
+        <h1 id="exercise-title">
+          <span className="tag">
+            [{exercise.type === 'recap' ? t('lesson.recap') : t('lesson.exercise', { n: exercise.number })}]
+          </span>{' '}
+          {exercise.title}
+          {progress.completedAt && <span className="badge-done"> ✓ {t('lesson.done')}</span>}
+        </h1>
+        <p className="mobile-note">{t('exercise.mobileNote')}</p>
+
+        <h2>{t('exercise.context')}</h2>
+        <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.storyHtml }} />
+        <h2>{t('exercise.instructions')}</h2>
+        <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.instructionsHtml }} />
+
+        {/* Indices dévoilés un par un. */}
+        <div className="hints">
+          {exercise.hints.slice(0, progress.hintsShown).map((h, i) => (
+            <div key={i} className="hint callout callout-tip">
+              <p className="callout-title">{t('exercise.hintTitle', { n: i + 1 })}</p>
+              <div dangerouslySetInnerHTML={{ __html: h }} />
+            </div>
+          ))}
+          {progress.hintsShown < exercise.hints.length && (
+            <button type="button" className="button" onClick={() => update({ hintsShown: progress.hintsShown + 1 })}>
+              💡 {t('exercise.hint', { shown: progress.hintsShown, total: exercise.hints.length })}
+            </button>
+          )}
+        </div>
+
+        {/* Solution : seulement après plusieurs tentatives. */}
+        <div className="solution">
+          {!showSolution ? (
+            <button
+              type="button"
+              className="button"
+              disabled={!solutionUnlocked}
+              onClick={() => {
+                setShowSolution(true);
+                update({ solutionViewed: true });
+              }}
+            >
+              {solutionUnlocked ? t('exercise.solution') : t('exercise.solutionLocked', { n: exercise.solutionAfterAttempts, left: attemptsLeft })}
+            </button>
+          ) : (
+            <div className="solution-box">
+              <h2>{t('exercise.solutionTitle')}</h2>
+              <pre className="code-block">
+                <code>{exercise.solution}</code>
+              </pre>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.solutionNotesHtml }} />
+              <button type="button" className="button" onClick={() => setCode(exercise.solution)}>
+                {t('exercise.loadSolution')}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="exercise-work" aria-label="Éditeur de code">
+        <div className="toolbar" role="toolbar" aria-label="Actions">
+          <button type="button" className="button" onClick={run} disabled={busy !== false} title="Ctrl + Entrée">
+            ▶ {t('exercise.run')}
+          </button>
+          <button type="button" className="button button-primary" onClick={check} disabled={busy !== false}>
+            ✔ {t('exercise.check')}
+          </button>
+          <button type="button" className="button button-ghost" onClick={reset} disabled={busy !== false}>
+            ↺ {t('exercise.reset')}
+          </button>
+          <span className="muted toolbar-info">{t('exercise.attempts', { n: progress.attempts })}</span>
+        </div>
+        <LazyCodeEditor
+          path={`${language}/${slug}`}
+          value={code}
+          language={lang.meta.editorLanguage}
+          onChange={setCode}
+          onRun={run}
+          extraFiles={exercise.tests ? [{ name: 'tests.ts', content: exercise.tests }] : []}
+          ariaLabel={`Code de l'exercice ${exercise.title}`}
+        />
+        <div className="output" aria-live="polite">
+          {busy && <p className="muted">{busy === 'engine' ? t('exercise.loadingEngine') : t('exercise.working')}</p>}
+          {output.kind === 'run' && (
+            <>
+              <DiagnosticsList diagnostics={output.compile.diagnostics} mainFile="main.ts" />
+              <ConsoleOutput run={output.run} />
+            </>
+          )}
+          {output.kind === 'check' && (
+            <>
+              <ReportView report={output.report} />
+              <DiagnosticsList diagnostics={output.report.compile.diagnostics} mainFile="main.ts" />
+              {output.report.run && output.report.run.logs.length > 0 && <ConsoleOutput run={output.report.run} />}
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
