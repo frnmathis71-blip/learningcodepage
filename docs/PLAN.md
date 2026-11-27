@@ -404,6 +404,22 @@ vues, **défi chronométré** (`defi`, record personnel), **jeu de paires**
 | Katakana, dakuten, yōon, petits caractères | à saisir dans `kana.yaml` | — |
 | Mots par ligne, mises en situation | à écrire, vérifiés par les tests | — |
 
+## 9 bis. Parcours JavaScript (programmation)
+
+Pour un apprenant sans bases JavaScript, avant TypeScript. Fil rouge : TaskFlow.
+
+| N° | Leçon | État |
+|---|---|---|
+| 1–3 | Variables et types, conditions, boucles | ✅ |
+| 4–6 | Fonctions, tableaux, objets | ✅ |
+| 7 | Récapitulatif : TaskFlow 1.0 | ✅ |
+| 8–12 | Classes, erreurs, texte et regex, Map/Set et syntaxe moderne, closures et this | ✅ |
+| 13–14 | Asynchrone : promesses, async/await et fetch | ✅ |
+| 15 | Récapitulatif : TaskFlow 2.0 | ✅ |
+| 16 | Modules (import / export) — nécessite des exercices multi-fichiers | à faire |
+| 17–19 | DOM, événements et formulaires, stockage navigateur — nécessite une vraie page dans le bac à sable | à faire |
+| 20 | Projet final : TaskFlow, application web complète | à faire |
+
 ## 10. Feuille de route
 
 | Étape | Contenu | État |
