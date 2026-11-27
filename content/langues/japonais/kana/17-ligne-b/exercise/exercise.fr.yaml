@@ -1,0 +1,64 @@
+number: 17
+title: "Un dîner de soba"
+type: exercise
+story: |
+  Pour le <span lang="ja">ばんごはん</span> (dîner), vous entrez dans un petit restaurant de <span lang="ja">そば</span>. Le menu propose aussi des <span lang="ja">えび</span> (crevettes)…
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne B et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne B)"
+    generate: { items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [kaban, soba, ebi, yubi, kubi, buta, kotoba, tabemono, boushi, bangohan]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : un dîner de soba"
+    questions:
+      - prompt: "Le restaurant sert des そば. Ce sont…"
+        choices: ["des nouilles de sarrasin", "des brochettes", "du riz au curry", "des raviolis"]
+        answer: 0
+        explanation: "そば (soba)."
+      - prompt: "Sur le menu, えび désigne…"
+        choices: ["des crevettes", "du bœuf", "du tofu", "des œufs"]
+        answer: 0
+        explanation: "えび (ebi) = crevette."
+      - prompt: "Vous avez oublié votre かばん au restaurant : c'est…"
+        choices: ["votre sac", "votre parapluie", "votre chapeau", "vos lunettes"]
+        answer: 0
+        explanation: "かばん (kaban) = sac."
+      - prompt: "Comment se lit ぶた ?"
+        choices: ["buta", "futa", "puta", "bota"]
+        answer: 0
+        explanation: "ぶ (bu) + た (ta) = buta, cochon."
+  - type: test
+    title: "Test de maîtrise : la ligne B"
+    items: [ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo]
+    count: 20
+    review: 6
+hints:
+  - "゛ : H devient B."
+  - "ぶ = bu (le « f » de ふ disparaît)."
+  - "ば (deux traits) ≠ ぱ (petit rond)."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ba bi bu be bo** — ゛ transforme H en B.

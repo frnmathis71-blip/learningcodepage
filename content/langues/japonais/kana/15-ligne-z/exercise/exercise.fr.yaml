@@ -1,0 +1,64 @@
+number: 15
+title: "Perdu dans la ville"
+type: exercise
+story: |
+  Il fait chaud : vous achetez de la <span lang="ja">みず</span> (eau), puis vous dépliez votre <span lang="ja">ちず</span> (plan) pour retrouver votre chemin.
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne Z et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne Z)"
+    generate: { items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [mizu, kaze, chizu, jikan, kazoku, naze, zou, suzushii, kaji]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : perdu dans la ville"
+    questions:
+      - prompt: "Au distributeur, みず désigne…"
+        choices: ["de l'eau", "du thé", "du jus", "du café"]
+        answer: 0
+        explanation: "みず (mizu) = eau."
+      - prompt: "Vous cherchez votre chemin sur la ちず. C'est…"
+        choices: ["un plan, une carte", "un billet", "un menu", "un guide"]
+        answer: 0
+        explanation: "ちず (chizu) = carte."
+      - prompt: "Au zoo, ぞう est…"
+        choices: ["un éléphant", "un singe", "un lion", "un panda"]
+        answer: 0
+        explanation: "ぞう (zou) = éléphant."
+      - prompt: "Comment se lit じかん ?"
+        choices: ["jikan", "shikan", "zikan", "jigan"]
+        answer: 0
+        explanation: "じ (ji) + か (ka) + ん (n) = jikan, le temps, l'heure."
+  - type: test
+    title: "Test de maîtrise : la ligne Z"
+    items: [ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo]
+    count: 20
+    review: 6
+hints:
+  - "゛ : S devient Z."
+  - "じ se lit « ji » (comme し se lit « shi »)."
+  - "ず se lit « zou »."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **za ji zu ze zo** — ゛ transforme S en Z ; じ = **ji**.

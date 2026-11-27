@@ -1,0 +1,64 @@
+number: 12
+title: "Première conversation"
+type: exercise
+story: |
+  Un passant vous aide à trouver votre chemin. Vous lui dites <span lang="ja">こんにちは</span> (bonjour), puis <span lang="ja">すみません</span> (excusez-moi)… Avec ん, vous pouvez enfin lire ces mots indispensables. (Le は de こんにちは se lit « wa » : on l'expliquera à la leçon 24.)
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne W et ん et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.wa, ja.h.wo, ja.h.n]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne W et ん)"
+    generate: { items: [ja.h.wa, ja.h.wo, ja.h.n], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.wa, ja.h.wo, ja.h.n], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.wa, ja.h.wo, ja.h.n], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.wa, ja.h.wo, ja.h.n]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.wa, ja.h.wo, ja.h.n], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [watashi, nihon, hon, tenki, sensei, mikan, kawa, onna, wakaru, konnichiwa, sumimasen]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : première conversation"
+    questions:
+      - prompt: "Pour saluer quelqu'un dans la journée, vous dites…"
+        choices: ["こんにちは", "すみません", "いいえ", "わかる"]
+        answer: 0
+        explanation: "こんにちは (konnichiwa) = bonjour."
+      - prompt: "Pour attirer poliment l'attention d'un passant :"
+        choices: ["すみません", "こんにちは", "せんせい", "わたし"]
+        answer: 0
+        explanation: "すみません (sumimasen) = excusez-moi."
+      - prompt: "Sur votre passeport, にほん désigne…"
+        choices: ["le Japon", "la France", "la Chine", "Tokyo"]
+        answer: 0
+        explanation: "にほん (nihon) = Japon."
+      - prompt: "Comment se lit わたし ?"
+        choices: ["watashi", "watasu", "wotashi", "natashi"]
+        answer: 0
+        explanation: "わ (wa) + た (ta) + し (shi) = « je, moi »."
+  - type: test
+    title: "Test de maîtrise : la ligne W et ん"
+    items: [ja.h.wa, ja.h.wo, ja.h.n]
+    count: 20
+    review: 6
+hints:
+  - "を se prononce « o »."
+  - "ん n'a pas de voyelle ; devant b, p, m il se dit « m »."
+  - "わ / ね / れ : regardez la fin du dernier trait."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **wa wo n** — を se dit « o », ん n'a pas de voyelle. Vous connaissez tout le tableau de base !

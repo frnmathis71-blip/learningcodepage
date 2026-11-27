@@ -1,0 +1,64 @@
+number: 8
+title: "Le port de Yokohama"
+type: exercise
+story: |
+  Escapade à Yokohama, au bord de la mer. Des <span lang="ja">ふね</span> (bateaux) partout, et au loin un <span lang="ja">ひこうき</span> (avion) passe. Le soir, on dîne avec des <span lang="ja">はし</span> (baguettes)…
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne H et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne H)"
+    generate: { items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [hana, hito, fune, hoshi, hikouki, hashi, futatsu, heso, heta, hosoi]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : le port de yokohama"
+    questions:
+      - prompt: "Au port, un panneau indique ふね. Il s'agit…"
+        choices: ["des bateaux", "des trains", "des bus", "des taxis"]
+        answer: 0
+        explanation: "ふね (fune) = bateau."
+      - prompt: "On vous tend des はし pour manger. Ce sont…"
+        choices: ["des baguettes", "une fourchette", "une cuillère", "une serviette"]
+        answer: 0
+        explanation: "はし (hashi) = baguettes."
+      - prompt: "Dans le ciel, un ひこうき passe : c'est…"
+        choices: ["un avion", "un oiseau", "un nuage", "une étoile"]
+        answer: 0
+        explanation: "ひこうき (hikouki) = avion."
+      - prompt: "Comment se lit ふたつ ?"
+        choices: ["futatsu", "hutasu", "fuchitsu", "hotatsu"]
+        answer: 0
+        explanation: "ふ (fu) + た (ta) + つ (tsu) = « deux » (objets)."
+  - type: test
+    title: "Test de maîtrise : la ligne H"
+    items: [ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho]
+    count: 20
+    review: 6
+hints:
+  - "ふ = fu (pas « hu »)."
+  - "ほ a deux traits horizontaux, は un seul."
+  - "へ est une simple pente, comme un accent circonflexe."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ha hi fu he ho** — une exception : ふ = **fu**. ほ a deux traits horizontaux, は un seul.

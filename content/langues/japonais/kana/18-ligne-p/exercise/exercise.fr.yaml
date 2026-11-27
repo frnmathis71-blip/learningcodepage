@@ -1,0 +1,64 @@
+number: 18
+title: "Kanpai !"
+type: exercise
+story: |
+  Dernier soir avant de reprendre la route : <span lang="ja">てんぷら</span> au menu, et tout le monde lève son verre en criant <span lang="ja">かんぱい</span> !
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne P et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne P)"
+    generate: { items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [kanpai, tenpura, sanpo, enpitsu, pekopeko, pikapika, pokapoka, shinpai]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : kanpai !"
+    questions:
+      - prompt: "Tout le monde lève son verre en disant…"
+        choices: ["かんぱい", "こんにちは", "すみません", "いいえ"]
+        answer: 0
+        explanation: "かんぱい (kanpai) = santé !"
+      - prompt: "Au menu, てんぷら désigne…"
+        choices: ["des beignets", "des sushis", "une soupe", "des nouilles"]
+        answer: 0
+        explanation: "てんぷら (tenpura)."
+      - prompt: "Votre ami se tient le ventre en disant « ぺこぺこ ». Il…"
+        choices: ["a très faim", "a mal", "est fatigué", "a froid"]
+        answer: 0
+        explanation: "ぺこぺこ = « j'ai le ventre vide »."
+      - prompt: "Comment se lit さんぽ ?"
+        choices: ["sanpo", "sanbo", "sanho", "sampu"]
+        answer: 0
+        explanation: "さ (sa) + ん (n) + ぽ (po) = sanpo, la promenade."
+  - type: test
+    title: "Test de maîtrise : la ligne P"
+    items: [ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po]
+    count: 20
+    review: 6
+hints:
+  - "゜ (petit rond) : H devient P."
+  - "ば = deux petits traits, ぱ = petit rond."
+  - "ん devant p se prononce « m »."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **pa pi pu pe po** — ゜ (petit rond) transforme H en P, et seulement H.

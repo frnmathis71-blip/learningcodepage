@@ -1,0 +1,64 @@
+number: 5
+title: "Le métro de Tokyo"
+type: exercise
+story: |
+  Direction le centre-ville. Il faut prendre le <span lang="ja">ちかてつ</span> (le métro !), puis trouver la sortie. Avec la ligne T, les panneaux deviennent lisibles.
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne T et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne T)"
+    generate: { items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [chikatetsu, tako, te, kutsu, soto, atsui, uta, shita, takai, tsuki, kita, tsukue, chikai]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : le métro de tokyo"
+    questions:
+      - prompt: "Un panneau indique ちかてつ. C'est…"
+        choices: ["le métro", "la gare routière", "le taxi", "l'aéroport"]
+        answer: 0
+        explanation: "ちかてつ (chikatetsu) = métro."
+      - prompt: "Dans un temple, une étagère marquée くつ sert à ranger…"
+        choices: ["vos chaussures", "vos bagages", "vos parapluies", "vos billets"]
+        answer: 0
+        explanation: "くつ (kutsu) = chaussures : on les enlève avant d'entrer."
+      - prompt: "Le vendeur vous montre un objet en disant たかい. Il veut dire…"
+        choices: ["c'est cher", "c'est petit", "c'est chaud", "c'est loin"]
+        answer: 0
+        explanation: "たかい (takai) = cher (ou haut)."
+      - prompt: "Comment se lit つき ?"
+        choices: ["tsuki", "suki", "tuki", "chiki"]
+        answer: 0
+        explanation: "つ (tsu) + き (ki) = tsuki, la lune. (« tuki » est aussi accepté à la saisie.)"
+  - type: test
+    title: "Test de maîtrise : la ligne T"
+    items: [ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to]
+    count: 20
+    review: 6
+hints:
+  - "ち = chi, つ = tsu : les deux exceptions de la ligne."
+  - "ち et さ sont des reflets : la courbe de ち s'ouvre vers la gauche."
+  - "た = une croix + こ."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ta chi tsu te to** — deux exceptions : ち = **chi**, つ = **tsu**.

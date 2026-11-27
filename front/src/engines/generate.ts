@@ -118,6 +118,8 @@ export function distractorsFor(target: Kana, pool: Kana[], all: Kana[], show: (k
   const take = (list: Kana[]): void => {
     for (const k of list) {
       if (out.length >= n) return;
+      // じ et ぢ se lisent tous deux « ji » : jamais deux bonnes réponses possibles.
+      if (k.romaji === target.romaji) continue;
       const label = show(k);
       if (seen.has(label)) continue;
       seen.add(label);

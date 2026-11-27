@@ -24,7 +24,8 @@
 | Déploiement : `git pull` en SSH, `.htaccess` (HTTPS, réécriture, CSP, cache) | ✅ en ligne |
 | Catégories, moteurs QCM/saisie/lecture, données des 46 hiragana, police japonaise, cours kana 1 et 2, Leitner local, page Crédits | ✅ étape 2 |
 | Moteur de tracé (KanjiVG, guidé/libre), animations des traits, test de maîtrise + entraînement ciblé, révision pondérée, étapes enregistrées, déblocage progressif, cours kana 3 (ligne K) | ✅ lot « moteurs de langue » 1/2 |
-| Tableau-poster + tableau à remplir, révision du jour, catégorie Évaluation, défi chronométré, paires, export/import, lignes S, T, N + récapitulatif 1 | ⏳ lot 2/2 |
+| Contenu hiragana : leçons 4 à 19 (lignes S → W/ん, dakuten G Z D B, handakuten P, récapitulatifs 1 à 3), 71 caractères tracés, ~140 mots | ✅ |
+| Tableau-poster + tableau à remplir, révision du jour, catégorie Évaluation, défi chronométré, paires (à ajouter dans les récapitulatifs), export/import ; puis yōon, petit っ, particules, katakana | ⏳ |
 | Comptes, MySQL, révision espacée, tableau de bord, admin… | ⏳ étapes 3 et suivantes |
 
 ---

@@ -1,0 +1,64 @@
+number: 11
+title: "Sous les cerisiers"
+type: exercise
+story: |
+  C'est le printemps : les <span lang="ja">さくら</span> (cerisiers) sont en fleurs. Le soir, vous rentrez en <span lang="ja">くるま</span> (voiture) à l'auberge, où un <span lang="ja">ふろ</span> (bain) chaud vous attend.
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne R et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne R)"
+    generate: { items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [sakura, kuruma, furo, yoru, risu, hare, iro, hiru, tori, kusuri, sora]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : sous les cerisiers"
+    questions:
+      - prompt: "Tout le monde photographie les さくら. Ce sont…"
+        choices: ["des cerisiers en fleurs", "des temples", "des montagnes", "des lanternes"]
+        answer: 0
+        explanation: "さくら (sakura) = cerisier."
+      - prompt: "À l'auberge, la porte marquée ふろ mène…"
+        choices: ["au bain", "au restaurant", "à la réception", "au jardin"]
+        answer: 0
+        explanation: "ふろ (furo) = bain."
+      - prompt: "La météo du jour : はれ. Il fait…"
+        choices: ["beau", "froid", "du vent", "de l'orage"]
+        answer: 0
+        explanation: "はれ (hare) = beau temps."
+      - prompt: "Comment se lit よる ?"
+        choices: ["yoru", "yoro", "yuru", "yora"]
+        answer: 0
+        explanation: "よ (yo) + る (ru) = yoru, la nuit."
+  - type: test
+    title: "Test de maîtrise : la ligne R"
+    items: [ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro]
+    count: 20
+    review: 6
+hints:
+  - "る a une boucle à la fin, ろ non."
+  - "Dans り, le trait de droite descend beaucoup plus bas que dans い."
+  - "ね finit en boucle, れ remonte sans boucle."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ra ri ru re ro** — r battu, presque « l ». る a une boucle, ろ non.

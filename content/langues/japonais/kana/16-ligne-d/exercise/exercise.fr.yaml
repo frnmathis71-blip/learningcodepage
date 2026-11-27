@@ -1,0 +1,64 @@
+number: 16
+title: "Trouver la sortie"
+type: exercise
+story: |
+  Dans une immense gare, il faut trouver la <span lang="ja">でぐち</span> (sortie) pour retrouver votre <span lang="ja">ともだち</span> (ami).
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne D et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne D)"
+    generate: { items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [dare, doko, mado, tomodachi, karada, deguchi, kudamono, denwa, hanaji, mikazuki]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : trouver la sortie"
+    questions:
+      - prompt: "Dans la gare, でぐち indique…"
+        choices: ["la sortie", "l'entrée", "les toilettes", "les guichets"]
+        answer: 0
+        explanation: "でぐち (deguchi) = sortie."
+      - prompt: "Votre ami vous appelle : « どこ ? » Il demande…"
+        choices: ["« Où es-tu ? »", "« Qui es-tu ? »", "« Quelle heure ? »", "« Pourquoi ? »"]
+        answer: 0
+        explanation: "どこ (doko) = où ?"
+      - prompt: "Au marché, くだもの désigne…"
+        choices: ["des fruits", "de la viande", "du poisson", "des fleurs"]
+        answer: 0
+        explanation: "くだもの (kudamono) = fruit."
+      - prompt: "Comment se lit ともだち ?"
+        choices: ["tomodachi", "tomotachi", "domodachi", "tomodaji"]
+        answer: 0
+        explanation: "とも + だ (da) + ち (chi) = tomodachi, ami."
+  - type: test
+    title: "Test de maîtrise : la ligne D"
+    items: [ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do]
+    count: 20
+    review: 6
+hints:
+  - "゛ : T devient D."
+  - "ぢ se lit « ji » et づ « zu », comme じ et ず."
+  - "でぐち = la sortie : très utile dans les gares !"
+solutionAfterAttempts: 2
+solutionNotes: |
+  **da ji zu de do** — ぢ et づ se lisent comme じ et ず, et sont rares.

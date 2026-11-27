@@ -101,3 +101,152 @@ words:
     kana: おか
     romaji: oka
     meaning: "colline"
+  # ── Avec la ligne S ──
+  - { id: asa, kana: あさ, romaji: asa, meaning: "matin" }
+  - { id: isu, kana: いす, romaji: isu, meaning: "chaise" }
+  - { id: sushi, kana: すし, romaji: sushi, accept: [sushi, susi], meaning: "sushi" }
+  - { id: sekai, kana: せかい, romaji: sekai, meaning: "monde" }
+  - { id: kasa, kana: かさ, romaji: kasa, meaning: "parapluie" }
+  - { id: shio, kana: しお, romaji: shio, accept: [shio, sio], meaning: "sel" }
+  - { id: suki, kana: すき, romaji: suki, meaning: "aimer bien" }
+  - { id: ashi, kana: あし, romaji: ashi, accept: [ashi, asi], meaning: "pied, jambe" }
+  - { id: uso, kana: うそ, romaji: uso, meaning: "mensonge" }
+  - { id: okashi, kana: おかし, romaji: okashi, accept: [okashi, okasi], meaning: "friandises, gâteaux" }
+  - { id: suika, kana: すいか, romaji: suika, meaning: "pastèque" }
+  # ── Avec la ligne T ──
+  - { id: tako, kana: たこ, romaji: tako, meaning: "poulpe" }
+  - { id: chikatetsu, kana: ちかてつ, romaji: chikatetsu, accept: [chikatetsu, tikatetu], meaning: "métro" }
+  - { id: tsukue, kana: つくえ, romaji: tsukue, accept: [tsukue, tukue], meaning: "bureau (meuble)" }
+  - { id: te, kana: て, romaji: te, meaning: "main" }
+  - { id: soto, kana: そと, romaji: soto, meaning: "dehors" }
+  - { id: kutsu, kana: くつ, romaji: kutsu, accept: [kutsu, kutu], meaning: "chaussures" }
+  - { id: atsui, kana: あつい, romaji: atsui, accept: [atsui, atui], meaning: "chaud" }
+  - { id: uta, kana: うた, romaji: uta, meaning: "chanson" }
+  - { id: shita, kana: した, romaji: shita, accept: [shita, sita], meaning: "dessous, en bas" }
+  - { id: takai, kana: たかい, romaji: takai, meaning: "cher, haut" }
+  - { id: kita, kana: きた, romaji: kita, meaning: "nord" }
+  - { id: tsuki, kana: つき, romaji: tsuki, accept: [tsuki, tuki], meaning: "lune" }
+  - { id: chikai, kana: ちかい, romaji: chikai, accept: [chikai, tikai], meaning: "proche" }
+  # ── Avec la ligne N ──
+  - { id: neko, kana: ねこ, romaji: neko, meaning: "chat" }
+  - { id: inu, kana: いぬ, romaji: inu, meaning: "chien" }
+  - { id: natsu, kana: なつ, romaji: natsu, accept: [natsu, natu], meaning: "été" }
+  - { id: niku, kana: にく, romaji: niku, meaning: "viande" }
+  - { id: nani, kana: なに, romaji: nani, meaning: "quoi ?" }
+  - { id: anata, kana: あなた, romaji: anata, meaning: "vous, toi" }
+  - { id: okane, kana: おかね, romaji: okane, meaning: "argent" }
+  - { id: kinoko, kana: きのこ, romaji: kinoko, meaning: "champignon" }
+  - { id: sakana, kana: さかな, romaji: sakana, meaning: "poisson" }
+  - { id: naka, kana: なか, romaji: naka, meaning: "dedans, intérieur" }
+  - { id: nishi, kana: にし, romaji: nishi, accept: [nishi, nisi], meaning: "ouest" }
+  # ── Avec la ligne H ──
+  - { id: hana, kana: はな, romaji: hana, meaning: "fleur (ou nez)" }
+  - { id: hito, kana: ひと, romaji: hito, meaning: "personne" }
+  - { id: fune, kana: ふね, romaji: fune, accept: [fune, hune], meaning: "bateau" }
+  - { id: heso, kana: へそ, romaji: heso, meaning: "nombril" }
+  - { id: hoshi, kana: ほし, romaji: hoshi, accept: [hoshi, hosi], meaning: "étoile" }
+  - { id: hikouki, kana: ひこうき, romaji: hikouki, accept: [hikouki, hikōki, hikooki], meaning: "avion" }
+  - { id: hashi, kana: はし, romaji: hashi, accept: [hashi, hasi], meaning: "baguettes (ou pont)" }
+  - { id: futatsu, kana: ふたつ, romaji: futatsu, accept: [futatsu, hutatu], meaning: "deux (objets)" }
+  - { id: heta, kana: へた, romaji: heta, meaning: "maladroit" }
+  - { id: hosoi, kana: ほそい, romaji: hosoi, meaning: "fin, mince" }
+  # ── Avec la ligne M ──
+  - { id: mimi, kana: みみ, romaji: mimi, meaning: "oreille" }
+  - { id: mushi, kana: むし, romaji: mushi, accept: [mushi, musi], meaning: "insecte" }
+  - { id: me, kana: め, romaji: me, meaning: "œil" }
+  - { id: momo, kana: もも, romaji: momo, meaning: "pêche (le fruit)" }
+  - { id: machi, kana: まち, romaji: machi, accept: [machi, mati], meaning: "ville" }
+  - { id: sashimi, kana: さしみ, romaji: sashimi, accept: [sashimi, sasimi], meaning: "sashimi (poisson cru)" }
+  - { id: namae, kana: なまえ, romaji: namae, meaning: "nom" }
+  - { id: umi, kana: うみ, romaji: umi, meaning: "mer" }
+  - { id: atama, kana: あたま, romaji: atama, meaning: "tête" }
+  - { id: musume, kana: むすめ, romaji: musume, meaning: "fille (enfant)" }
+  - { id: mise, kana: みせ, romaji: mise, meaning: "magasin" }
+  # ── Avec la ligne Y ──
+  - { id: yama, kana: やま, romaji: yama, meaning: "montagne" }
+  - { id: yuki, kana: ゆき, romaji: yuki, meaning: "neige" }
+  - { id: yomu, kana: よむ, romaji: yomu, meaning: "lire" }
+  - { id: yasai, kana: やさい, romaji: yasai, meaning: "légumes" }
+  - { id: yume, kana: ゆめ, romaji: yume, meaning: "rêve" }
+  - { id: heya, kana: へや, romaji: heya, meaning: "chambre, pièce" }
+  - { id: hayai, kana: はやい, romaji: hayai, meaning: "rapide, tôt" }
+  - { id: fuyu, kana: ふゆ, romaji: fuyu, accept: [fuyu, huyu], meaning: "hiver" }
+  - { id: yoko, kana: よこ, romaji: yoko, meaning: "côté" }
+  - { id: yasumi, kana: やすみ, romaji: yasumi, meaning: "repos, fermé (jour de congé)" }
+  # ── Avec la ligne R ──
+  - { id: sakura, kana: さくら, romaji: sakura, meaning: "cerisier" }
+  - { id: kuruma, kana: くるま, romaji: kuruma, meaning: "voiture" }
+  - { id: furo, kana: ふろ, romaji: furo, accept: [furo, huro], meaning: "bain" }
+  - { id: yoru, kana: よる, romaji: yoru, meaning: "nuit, soir" }
+  - { id: risu, kana: りす, romaji: risu, meaning: "écureuil" }
+  - { id: hare, kana: はれ, romaji: hare, meaning: "beau temps" }
+  - { id: iro, kana: いろ, romaji: iro, meaning: "couleur" }
+  - { id: hiru, kana: ひる, romaji: hiru, meaning: "midi" }
+  - { id: tori, kana: とり, romaji: tori, meaning: "oiseau" }
+  - { id: kusuri, kana: くすり, romaji: kusuri, meaning: "médicament" }
+  - { id: sora, kana: そら, romaji: sora, meaning: "ciel" }
+  # ── Avec la ligne W et ん ──
+  - { id: watashi, kana: わたし, romaji: watashi, accept: [watashi, watasi], meaning: "je, moi" }
+  - { id: hon, kana: ほん, romaji: hon, meaning: "livre" }
+  - { id: nihon, kana: にほん, romaji: nihon, meaning: "Japon" }
+  - { id: tenki, kana: てんき, romaji: tenki, meaning: "météo, temps qu'il fait" }
+  - { id: sensei, kana: せんせい, romaji: sensei, meaning: "professeur" }
+  - { id: mikan, kana: みかん, romaji: mikan, meaning: "mandarine" }
+  - { id: kawa, kana: かわ, romaji: kawa, meaning: "rivière" }
+  - { id: onna, kana: おんな, romaji: onna, meaning: "femme" }
+  - { id: wakaru, kana: わかる, romaji: wakaru, meaning: "comprendre" }
+  - { id: konnichiwa, kana: こんにちは, romaji: konnichiwa, accept: [konnichiwa, konnitiwa, konnichiha], meaning: "bonjour (は se lit « wa » ici)" }
+  - { id: sumimasen, kana: すみません, romaji: sumimasen, meaning: "excusez-moi, pardon" }
+  - { id: hon-ya, kana: ほんや, romaji: hon'ya, accept: [honya, hon'ya], meaning: "librairie" }
+  # ── Avec le dakuten : G ──
+  - { id: kagi, kana: かぎ, romaji: kagi, meaning: "clé" }
+  - { id: gogo, kana: ごご, romaji: gogo, meaning: "après-midi" }
+  - { id: eiga, kana: えいが, romaji: eiga, meaning: "film" }
+  - { id: ginkou, kana: ぎんこう, romaji: ginkou, accept: [ginkou, ginkō, ginkoo], meaning: "banque" }
+  - { id: kagami, kana: かがみ, romaji: kagami, meaning: "miroir" }
+  - { id: genki, kana: げんき, romaji: genki, meaning: "en forme" }
+  - { id: nihongo, kana: にほんご, romaji: nihongo, meaning: "langue japonaise" }
+  - { id: tamago, kana: たまご, romaji: tamago, meaning: "œuf" }
+  - { id: hiragana, kana: ひらがな, romaji: hiragana, meaning: "hiragana" }
+  - { id: megane, kana: めがね, romaji: megane, meaning: "lunettes" }
+  # ── Ligne Z ──
+  - { id: kaze, kana: かぜ, romaji: kaze, meaning: "vent (ou rhume)" }
+  - { id: chizu, kana: ちず, romaji: chizu, accept: [chizu, tizu], meaning: "carte, plan" }
+  - { id: mizu, kana: みず, romaji: mizu, meaning: "eau" }
+  - { id: jikan, kana: じかん, romaji: jikan, accept: [jikan, zikan], meaning: "temps, heure" }
+  - { id: kazoku, kana: かぞく, romaji: kazoku, meaning: "famille" }
+  - { id: suzushii, kana: すずしい, romaji: suzushii, accept: [suzushii, suzusii], meaning: "frais (temps)" }
+  - { id: naze, kana: なぜ, romaji: naze, meaning: "pourquoi ?" }
+  - { id: zou, kana: ぞう, romaji: zou, accept: [zou, zō, zoo], meaning: "éléphant" }
+  - { id: kaji, kana: かじ, romaji: kaji, accept: [kaji, kazi], meaning: "incendie" }
+  # ── Ligne D ──
+  - { id: dare, kana: だれ, romaji: dare, meaning: "qui ?" }
+  - { id: denwa, kana: でんわ, romaji: denwa, meaning: "téléphone" }
+  - { id: mado, kana: まど, romaji: mado, meaning: "fenêtre" }
+  - { id: tomodachi, kana: ともだち, romaji: tomodachi, accept: [tomodachi, tomodati], meaning: "ami" }
+  - { id: doko, kana: どこ, romaji: doko, meaning: "où ?" }
+  - { id: karada, kana: からだ, romaji: karada, meaning: "corps" }
+  - { id: hanaji, kana: はなぢ, romaji: hanaji, accept: [hanaji, hanadi], meaning: "saignement de nez" }
+  - { id: mikazuki, kana: みかづき, romaji: mikazuki, accept: [mikazuki, mikaduki], meaning: "croissant de lune" }
+  - { id: deguchi, kana: でぐち, romaji: deguchi, accept: [deguchi, deguti], meaning: "sortie" }
+  - { id: kudamono, kana: くだもの, romaji: kudamono, meaning: "fruit" }
+  # ── Ligne B ──
+  - { id: kaban, kana: かばん, romaji: kaban, meaning: "sac" }
+  - { id: kubi, kana: くび, romaji: kubi, meaning: "cou" }
+  - { id: buta, kana: ぶた, romaji: buta, meaning: "cochon" }
+  - { id: tabemono, kana: たべもの, romaji: tabemono, meaning: "nourriture" }
+  - { id: boushi, kana: ぼうし, romaji: boushi, accept: [boushi, bōshi, boosi, bousi], meaning: "chapeau" }
+  - { id: soba, kana: そば, romaji: soba, meaning: "soba (nouilles de sarrasin)" }
+  - { id: ebi, kana: えび, romaji: ebi, meaning: "crevette" }
+  - { id: yubi, kana: ゆび, romaji: yubi, meaning: "doigt" }
+  - { id: kotoba, kana: ことば, romaji: kotoba, meaning: "mot, langage" }
+  - { id: bangohan, kana: ばんごはん, romaji: bangohan, meaning: "dîner" }
+  # ── Ligne P ──
+  - { id: sanpo, kana: さんぽ, romaji: sanpo, meaning: "promenade" }
+  - { id: enpitsu, kana: えんぴつ, romaji: enpitsu, accept: [enpitsu, enpitu], meaning: "crayon" }
+  - { id: tenpura, kana: てんぷら, romaji: tenpura, accept: [tenpura, tempura], meaning: "tempura (beignets)" }
+  - { id: pekopeko, kana: ぺこぺこ, romaji: pekopeko, meaning: "affamé (« j'ai le ventre qui crie »)" }
+  - { id: pikapika, kana: ぴかぴか, romaji: pikapika, meaning: "brillant, étincelant" }
+  - { id: pokapoka, kana: ぽかぽか, romaji: pokapoka, meaning: "bien au chaud" }
+  - { id: kanpai, kana: かんぱい, romaji: kanpai, accept: [kanpai, kampai], meaning: "santé ! (en trinquant)" }
+  - { id: shinpai, kana: しんぱい, romaji: shinpai, accept: [shinpai, sinpai, shimpai], meaning: "inquiétude" }

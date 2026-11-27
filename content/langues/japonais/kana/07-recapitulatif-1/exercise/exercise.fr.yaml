@@ -1,0 +1,53 @@
+number: 7
+title: "Le marché de Tsukiji"
+type: recap
+story: |
+  Une matinée au grand marché aux poissons : étiquettes, prix, noms des produits… Tout ce que vous avez appris jusqu'ici va servir.
+instructions: |
+  Toutes les lignes vues sont mélangées. Le **test de maîtrise** final (au moins 90 %) valide le récapitulatif.
+steps:
+  - type: qcm
+    title: "Tous les caractères, mélangés"
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], ask: kana, count: 20 }
+  - type: qcm
+    title: "Les paires pièges"
+    generate: { items: [ja.h.sa, ja.h.chi, ja.h.ki, ja.h.shi, ja.h.tsu, ja.h.ko, ja.h.i, ja.h.na, ja.h.ta, ja.h.ni, ja.h.nu, ja.h.a, ja.h.o], ask: romaji, count: 15 }
+  - type: saisie
+    title: "Tapez la lecture"
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], count: 15 }
+  - type: trace
+    title: "Tracé libre des caractères pièges"
+    mode: free
+    items: [ja.h.sa, ja.h.chi, ja.h.ki, ja.h.shi, ja.h.tsu, ja.h.ko, ja.h.i, ja.h.na, ja.h.ta, ja.h.ni, ja.h.nu, ja.h.a, ja.h.o]
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [sakana, chikatetsu, anata, okane, kinoko, suika, sekai, tsukue, okashi, natsu, takai, eki]
+    count: 10
+  - type: qcm
+    title: "Mise en situation : le marché de tsukiji"
+    questions:
+      - prompt: "Sur l'étal : さかな. On y vend…"
+        choices: ["du poisson", "de la viande", "des fruits", "des fleurs"]
+        answer: 0
+      - prompt: "Pour rejoindre le marché, vous prenez le ちかてつ, c'est-à-dire…"
+        choices: ["le métro", "le bus", "le taxi", "le bateau"]
+        answer: 0
+      - prompt: "Le vendeur annonce たかい en montrant le thon. Il dit…"
+        choices: ["que c'est cher", "que c'est frais", "que c'est gros", "que c'est fini"]
+        answer: 0
+      - prompt: "Un panneau indique えき →. Il mène…"
+        choices: ["à la gare", "au port", "au parking", "aux toilettes"]
+        answer: 0
+      - prompt: "Comment se lit おかね ?"
+        choices: ["okane", "okani", "ogane", "okone"]
+        answer: 0
+        explanation: "おかね = l'argent."
+  - type: test
+    title: "Test de maîtrise : toutes les lignes"
+    items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no]
+    count: 30
+    review: 0
+hints:
+  - "Cherchez le détail qui change : une boucle, un trait en plus, le sens d'une courbe."
+  - "Relisez les fiches du cours : chaque moyen mnémotechnique insiste sur la différence avec le caractère voisin."
+solutionAfterAttempts: 2

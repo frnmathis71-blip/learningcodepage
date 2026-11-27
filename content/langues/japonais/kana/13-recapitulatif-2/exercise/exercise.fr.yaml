@@ -1,0 +1,53 @@
+number: 13
+title: "Une journée à Kyoto"
+type: recap
+story: |
+  Une journée complète à Kyoto : temples, cerisiers, restaurants et rencontres. C'est le moment de prouver que vous lisez **tout** le tableau de base.
+instructions: |
+  Toutes les lignes vues sont mélangées. Le **test de maîtrise** final (au moins 90 %) valide le récapitulatif.
+steps:
+  - type: qcm
+    title: "Tous les caractères, mélangés"
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no, ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho, ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo, ja.h.ya, ja.h.yu, ja.h.yo, ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro, ja.h.wa, ja.h.wo, ja.h.n], ask: kana, count: 20 }
+  - type: qcm
+    title: "Les paires pièges"
+    generate: { items: [ja.h.nu, ja.h.me, ja.h.wa, ja.h.ne, ja.h.re, ja.h.ru, ja.h.ro, ja.h.sa, ja.h.chi, ja.h.ha, ja.h.ho, ja.h.i, ja.h.ri], ask: romaji, count: 15 }
+  - type: saisie
+    title: "Tapez la lecture"
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no, ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho, ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo, ja.h.ya, ja.h.yu, ja.h.yo, ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro, ja.h.wa, ja.h.wo, ja.h.n], count: 15 }
+  - type: trace
+    title: "Tracé libre des caractères pièges"
+    mode: free
+    items: [ja.h.nu, ja.h.me, ja.h.wa, ja.h.ne, ja.h.re, ja.h.ru, ja.h.ro, ja.h.sa, ja.h.chi, ja.h.ha, ja.h.ho, ja.h.i, ja.h.ri]
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [sakura, konnichiwa, sumimasen, hikouki, watashi, nihon, yasumi, kuruma, sashimi, sensei, mikan, hoshi]
+    count: 10
+  - type: qcm
+    title: "Mise en situation : une journée à kyoto"
+    questions:
+      - prompt: "Devant le temple, des さくら en fleurs. Ce sont…"
+        choices: ["des cerisiers", "des pins", "des érables", "des bambous"]
+        answer: 0
+      - prompt: "Un moine vous salue : こんにちは. Il dit…"
+        choices: ["bonjour", "au revoir", "merci", "pardon"]
+        answer: 0
+      - prompt: "La boutique affiche やすみ. Elle est…"
+        choices: ["fermée", "ouverte", "en soldes", "nouvelle"]
+        answer: 0
+      - prompt: "Votre guide se présente : « わたし は せんせい ». Il est…"
+        choices: ["professeur", "étudiant", "cuisinier", "médecin"]
+        answer: 0
+      - prompt: "Comment se lit ひこうき ?"
+        choices: ["hikouki", "hikoki", "fikouki", "hikuuki"]
+        answer: 0
+        explanation: "ひ・こ・う・き = avion."
+  - type: test
+    title: "Test de maîtrise : toutes les lignes"
+    items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o, ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko, ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so, ja.h.ta, ja.h.chi, ja.h.tsu, ja.h.te, ja.h.to, ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no, ja.h.ha, ja.h.hi, ja.h.fu, ja.h.he, ja.h.ho, ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo, ja.h.ya, ja.h.yu, ja.h.yo, ja.h.ra, ja.h.ri, ja.h.ru, ja.h.re, ja.h.ro, ja.h.wa, ja.h.wo, ja.h.n]
+    count: 30
+    review: 0
+hints:
+  - "Cherchez le détail qui change : une boucle, un trait en plus, le sens d'une courbe."
+  - "Relisez les fiches du cours : chaque moyen mnémotechnique insiste sur la différence avec le caractère voisin."
+solutionAfterAttempts: 2

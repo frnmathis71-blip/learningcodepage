@@ -1,0 +1,64 @@
+number: 10
+title: "Les montagnes enneigées"
+type: exercise
+story: |
+  Direction les <span lang="ja">やま</span> (montagnes) des Alpes japonaises. La <span lang="ja">ゆき</span> (neige) tombe, et vous arrivez dans une auberge traditionnelle pour réserver votre <span lang="ja">へや</span> (chambre).
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne Y et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ya, ja.h.yu, ja.h.yo]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne Y)"
+    generate: { items: [ja.h.ya, ja.h.yu, ja.h.yo], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ya, ja.h.yu, ja.h.yo], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ya, ja.h.yu, ja.h.yo], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ya, ja.h.yu, ja.h.yo]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ya, ja.h.yu, ja.h.yo], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [yama, yuki, yasai, yume, heya, hayai, fuyu, yoko, yasumi, yomu]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : les montagnes enneigées"
+    questions:
+      - prompt: "Sur la carte, やま désigne…"
+        choices: ["une montagne", "un lac", "une ville", "une rivière"]
+        answer: 0
+        explanation: "やま (yama) = montagne."
+      - prompt: "La météo annonce ゆき. Il va…"
+        choices: ["neiger", "pleuvoir", "faire beau", "faire chaud"]
+        answer: 0
+        explanation: "ゆき (yuki) = neige."
+      - prompt: "Le restaurant affiche やすみ sur sa porte. Cela signifie…"
+        choices: ["fermé (jour de repos)", "ouvert", "complet", "soldes"]
+        answer: 0
+        explanation: "やすみ (yasumi) = repos, fermé."
+      - prompt: "Comment se lit へや ?"
+        choices: ["heya", "hiya", "heyo", "haya"]
+        answer: 0
+        explanation: "へ (he) + や (ya) = heya, la chambre."
+  - type: test
+    title: "Test de maîtrise : la ligne Y"
+    items: [ja.h.ya, ja.h.yu, ja.h.yo]
+    count: 20
+    review: 6
+hints:
+  - "Il n'y a que ya, yu, yo."
+  - "よ : un seul trait horizontal (le yo-yo) ; ま en a deux."
+  - "や a un petit trait isolé au milieu."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ya yu yo** — trois caractères seulement. よ : un trait horizontal ; ま : deux.

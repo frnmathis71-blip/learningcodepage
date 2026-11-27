@@ -1,0 +1,64 @@
+number: 6
+title: "Le café à chats"
+type: exercise
+story: |
+  Pour vous reposer, vous entrez dans un **café à chats** (<span lang="ja">ねこ</span>). Sur le menu, il y a de la <span lang="ja">にく</span> et du <span lang="ja">さかな</span>… Avec la ligne N, vous pouvez commander !
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne N et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne N)"
+    generate: { items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [neko, inu, natsu, niku, nani, anata, okane, kinoko, sakana, naka, nishi]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : le café à chats"
+    questions:
+      - prompt: "Le panneau du café dit ねこ. Quel animal allez-vous voir ?"
+        choices: ["des chats", "des chiens", "des oiseaux", "des poissons"]
+        answer: 0
+        explanation: "ねこ (neko) = chat."
+      - prompt: "Sur le menu, にく désigne…"
+        choices: ["de la viande", "du poisson", "des légumes", "du riz"]
+        answer: 0
+        explanation: "にく (niku) = viande."
+      - prompt: "Et さかな ?"
+        choices: ["du poisson", "du poulet", "des champignons", "des fruits"]
+        answer: 0
+        explanation: "さかな (sakana) = poisson."
+      - prompt: "Le serveur vous demande « なに ? ». Il veut dire…"
+        choices: ["« Quoi ? » (que voulez-vous ?)", "« Bonjour ! »", "« Merci ! »", "« Au revoir ! »"]
+        answer: 0
+        explanation: "なに (nani) = quoi ?"
+  - type: test
+    title: "Test de maîtrise : la ligne N"
+    items: [ja.h.na, ja.h.ni, ja.h.nu, ja.h.ne, ja.h.no]
+    count: 20
+    review: 6
+hints:
+  - "に = une barre + こ."
+  - "な et た commencent pareil : な finit en boucle."
+  - "ぬ a une boucle à la fin (comme des nouilles enroulées)."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **na ni nu ne no** — aucune exception. に = barre + こ ; な finit en boucle.

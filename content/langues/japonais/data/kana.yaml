@@ -116,6 +116,7 @@ kana:
     order: 11
     strokes: 3
     similar: [ja.h.ki, ja.h.chi]
+    mnemonic: "Un samouraï penché sur son sabre : UN seul trait horizontal (contrairement à き qui en a deux), le sabre en biais, et sa courbe en bas."
   - id: ja.h.shi
     char: し
     script: hiragana
@@ -126,6 +127,7 @@ kana:
     order: 12
     strokes: 1
     similar: [ja.h.tsu, ja.h.mo]
+    mnemonic: "Une mèche de cheveux (« shi » comme dans « shampoing ») qui descend puis remonte : un seul trait."
   - id: ja.h.su
     char: す
     script: hiragana
@@ -135,6 +137,7 @@ kana:
     order: 13
     strokes: 2
     similar: [ja.h.mu, ja.h.o]
+    mnemonic: "Une corde avec un nœud : un trait horizontal, puis la corde fait une boucle et redescend. « Sou-ple ! » (su se dit « sou »)."
   - id: ja.h.se
     char: せ
     script: hiragana
@@ -144,6 +147,7 @@ kana:
     order: 14
     strokes: 3
     similar: [ja.h.ya, ja.h.sa]
+    mnemonic: "Un cep de vigne : une barre horizontale traversée par deux tiges, dont celle de gauche s'enroule en bas → « sé »."
   - id: ja.h.so
     char: そ
     script: hiragana
@@ -153,6 +157,7 @@ kana:
     order: 15
     strokes: 1
     similar: [ja.h.ro, ja.h.n]
+    mnemonic: "Un éclair en zigzag qui tombe puis rebondit : « Sauve qui peut ! » (so)."
   - id: ja.h.ta
     char: た
     script: hiragana
@@ -162,6 +167,7 @@ kana:
     order: 16
     strokes: 4
     similar: [ja.h.na, ja.h.ni]
+    mnemonic: "Un « t » suivi de deux petits traits (comme こ) : t + a → ta !"
   - id: ja.h.chi
     char: ち
     script: hiragana
@@ -172,6 +178,7 @@ kana:
     order: 17
     strokes: 2
     similar: [ja.h.sa, ja.h.ra]
+    mnemonic: "Un 5 à l'envers, ou un verre levé pour trinquer « Tchin ! » (chi se dit « tchi »)."
   - id: ja.h.tsu
     char: つ
     script: hiragana
@@ -182,6 +189,7 @@ kana:
     order: 18
     strokes: 1
     similar: [ja.h.shi, ja.h.u]
+    mnemonic: "Une vague de tsunami (tsu) : un seul trait qui roule comme une vague."
   - id: ja.h.te
     char: て
     script: hiragana
@@ -191,6 +199,7 @@ kana:
     order: 19
     strokes: 1
     similar: [ja.h.so]
+    mnemonic: "Une main tendue (« te » signifie justement « main » en japonais !) : un trait en haut et le bras qui descend."
   - id: ja.h.to
     char: と
     script: hiragana
@@ -200,6 +209,7 @@ kana:
     order: 20
     strokes: 2
     similar: [ja.h.ko]
+    mnemonic: "Un orteil (« toe » en anglais, to) avec une écharde plantée dedans : le petit trait en biais."
   - id: ja.h.na
     char: な
     script: hiragana
@@ -209,6 +219,7 @@ kana:
     order: 21
     strokes: 4
     similar: [ja.h.ta, ja.h.ha]
+    mnemonic: "Une nonne agenouillée près d'une croix : la croix à gauche, la petite boucle à droite → na."
   - id: ja.h.ni
     char: に
     script: hiragana
@@ -218,6 +229,7 @@ kana:
     order: 22
     strokes: 3
     similar: [ja.h.ko, ja.h.ke, ja.h.ta]
+    mnemonic: "Un genou (« knee » en anglais, ni) : la barre de gauche est la jambe, les deux traits de droite (comme こ) la rotule."
   - id: ja.h.nu
     char: ぬ
     script: hiragana
@@ -227,6 +239,7 @@ kana:
     order: 23
     strokes: 2
     similar: [ja.h.me, ja.h.ne, ja.h.a]
+    mnemonic: "Des nouilles (nu → « nou ») enroulées sur des baguettes, avec une BOUCLE en bas. ぬ a une boucle, め n'en a pas."
   - id: ja.h.ne
     char: ね
     script: hiragana
@@ -236,6 +249,7 @@ kana:
     order: 24
     strokes: 2
     similar: [ja.h.re, ja.h.wa, ja.h.nu]
+    mnemonic: "Un chat (« neko » commence par ne) avec sa queue enroulée en boucle en bas à droite."
   - id: ja.h.no
     char: の
     script: hiragana
@@ -245,6 +259,7 @@ kana:
     order: 25
     strokes: 1
     similar: [ja.h.me]
+    mnemonic: "Un panneau d'interdiction « No ! » : un grand rond barré, en un seul trait."
   - id: ja.h.ha
     char: は
     script: hiragana
@@ -254,6 +269,7 @@ kana:
     order: 26
     strokes: 3
     similar: [ja.h.ho, ja.h.ke, ja.h.na]
+    mnemonic: "Une barre et un petit personnage qui rit « Ha ! Ha ! » à côté. UN seul trait horizontal à droite (ほ en a deux)."
   - id: ja.h.hi
     char: ひ
     script: hiragana
@@ -263,6 +279,7 @@ kana:
     order: 27
     strokes: 1
     similar: [ja.h.shi]
+    mnemonic: "Un grand sourire qui fait « Hi hi ! » : une seule courbe en forme de bouche."
   - id: ja.h.fu
     char: ふ
     script: hiragana
@@ -273,6 +290,7 @@ kana:
     order: 28
     strokes: 4
     similar: [ja.h.e]
+    mnemonic: "Le mont Fuji (fu) avec un petit nuage de chaque côté : quatre traits dispersés."
   - id: ja.h.he
     char: へ
     script: hiragana
@@ -282,6 +300,7 @@ kana:
     order: 29
     strokes: 1
     similar: [ja.h.ku]
+    mnemonic: "Une petite colline, ou un accent circonflexe « ^ » penché : « Hé ! » (he se dit « hé »)."
   - id: ja.h.ho
     char: ほ
     script: hiragana
@@ -291,6 +310,7 @@ kana:
     order: 30
     strokes: 4
     similar: [ja.h.ha, ja.h.ma, ja.h.ke]
+    mnemonic: "Comme は, mais avec DEUX traits horizontaux : le père Noël qui dit « Ho ! Ho ! » deux fois."
   - id: ja.h.ma
     char: ま
     script: hiragana
@@ -300,6 +320,7 @@ kana:
     order: 31
     strokes: 3
     similar: [ja.h.ho, ja.h.mo, ja.h.yo]
+    mnemonic: "Une maman qui ouvre ses deux bras (deux traits horizontaux), son corps qui descend et finit en boucle."
   - id: ja.h.mi
     char: み
     script: hiragana
@@ -309,6 +330,7 @@ kana:
     order: 32
     strokes: 2
     similar: [ja.h.no]
+    mnemonic: "Un oiseau qui chante « mi mi » : une boucle pour le corps, un trait croisé pour la queue."
   - id: ja.h.mu
     char: む
     script: hiragana
@@ -318,6 +340,7 @@ kana:
     order: 33
     strokes: 3
     similar: [ja.h.su, ja.h.o]
+    mnemonic: "Une vache qui fait « Meuh » (mu se dit « mou ») : la boucle est sa tête, le petit trait à droite une corne."
   - id: ja.h.me
     char: め
     script: hiragana
@@ -327,6 +350,7 @@ kana:
     order: 34
     strokes: 2
     similar: [ja.h.nu, ja.h.a, ja.h.no]
+    mnemonic: "Un œil (« me » signifie justement « œil » en japonais !) : comme ぬ, mais SANS boucle à la fin."
   - id: ja.h.mo
     char: も
     script: hiragana
@@ -336,6 +360,7 @@ kana:
     order: 35
     strokes: 3
     similar: [ja.h.shi, ja.h.ma]
+    mnemonic: "Un hameçon avec deux traits horizontaux : on pêche « more » (plus) de poissons → mo."
   - id: ja.h.ya
     char: や
     script: hiragana
@@ -345,6 +370,7 @@ kana:
     order: 36
     strokes: 3
     similar: [ja.h.se, ja.h.ka]
+    mnemonic: "Un yak (ya) : la courbe de sa corne, un petit trait, et sa longue patte."
   - id: ja.h.yu
     char: ゆ
     script: hiragana
@@ -354,6 +380,7 @@ kana:
     order: 37
     strokes: 2
     similar: [ja.h.yo]
+    mnemonic: "Un poisson vu de côté qui dit « You-hou ! » (yu se dit « you ») : une boucle traversée par un trait."
   - id: ja.h.yo
     char: よ
     script: hiragana
@@ -363,6 +390,7 @@ kana:
     order: 38
     strokes: 2
     similar: [ja.h.ma, ja.h.yu]
+    mnemonic: "Un yo-yo : un petit trait en haut, puis la ficelle qui descend et fait une boucle en bas."
   - id: ja.h.ra
     char: ら
     script: hiragana
@@ -372,6 +400,7 @@ kana:
     order: 39
     strokes: 2
     similar: [ja.h.u, ja.h.chi, ja.h.ru]
+    mnemonic: "Un rat assis : le petit trait en haut est son oreille, la courbe son dos rond."
   - id: ja.h.ri
     char: り
     script: hiragana
@@ -381,6 +410,7 @@ kana:
     order: 40
     strokes: 2
     similar: [ja.h.i]
+    mnemonic: "Deux roseaux au bord d'une rivière (ri) : celui de droite descend bien plus bas que celui de gauche (contrairement à い)."
   - id: ja.h.ru
     char: る
     script: hiragana
@@ -390,6 +420,7 @@ kana:
     order: 41
     strokes: 1
     similar: [ja.h.ro, ja.h.ra]
+    mnemonic: "Une route qui serpente et finit par un rond-point : る a une BOUCLE à la fin, ろ non."
   - id: ja.h.re
     char: れ
     script: hiragana
@@ -399,6 +430,7 @@ kana:
     order: 42
     strokes: 2
     similar: [ja.h.ne, ja.h.wa]
+    mnemonic: "Comme ね, mais sans boucle : la queue se termine par un petit trait qui remonte, comme la jambe d'un R."
   - id: ja.h.ro
     char: ろ
     script: hiragana
@@ -408,6 +440,7 @@ kana:
     order: 43
     strokes: 1
     similar: [ja.h.ru, ja.h.so]
+    mnemonic: "La même route que る, mais SANS rond-point : la route (ro) s'arrête net."
   - id: ja.h.wa
     char: わ
     script: hiragana
@@ -417,6 +450,7 @@ kana:
     order: 44
     strokes: 2
     similar: [ja.h.ne, ja.h.re]
+    mnemonic: "Comme ね et れ, mais la fin s'enroule en grande courbe fermée, comme une vague : « Wa ! »"
   - id: ja.h.wo
     char: を
     script: hiragana
@@ -427,6 +461,7 @@ kana:
     order: 45
     strokes: 3
     similar: [ja.h.o]
+    mnemonic: "Quelqu'un qui trébuche « Oh oh ! » : un petit trait, un z, puis une courbe. Se prononce « o »."
   - id: ja.h.n
     char: ん
     script: hiragana
@@ -437,3 +472,258 @@ kana:
     order: 46
     strokes: 1
     similar: [ja.h.so, ja.h.e]
+    mnemonic: "Un « n » minuscule écrit à toute vitesse : un trait qui descend puis remonte."
+  # ── Dakuten (゛) et handakuten (゜) ──
+  - id: ja.h.ga
+    char: が
+    script: hiragana
+    romaji: ga
+    row: g
+    kind: dakuten
+    order: 47
+    strokes: 5
+    similar: [ja.h.ka]
+    mnemonic: "か (ka) + les deux petits traits du dakuten ゛ : le son devient « ga »."
+  - id: ja.h.gi
+    char: ぎ
+    script: hiragana
+    romaji: gi
+    row: g
+    kind: dakuten
+    order: 48
+    strokes: 6
+    similar: [ja.h.ki]
+    mnemonic: "き (ki) + les deux petits traits du dakuten ゛ : le son devient « gi »."
+  - id: ja.h.gu
+    char: ぐ
+    script: hiragana
+    romaji: gu
+    row: g
+    kind: dakuten
+    order: 49
+    strokes: 3
+    similar: [ja.h.ku]
+    mnemonic: "く (ku) + les deux petits traits du dakuten ゛ : le son devient « gu »."
+  - id: ja.h.ge
+    char: げ
+    script: hiragana
+    romaji: ge
+    row: g
+    kind: dakuten
+    order: 50
+    strokes: 5
+    similar: [ja.h.ke]
+    mnemonic: "け (ke) + les deux petits traits du dakuten ゛ : le son devient « ge »."
+  - id: ja.h.go
+    char: ご
+    script: hiragana
+    romaji: go
+    row: g
+    kind: dakuten
+    order: 51
+    strokes: 4
+    similar: [ja.h.ko]
+    mnemonic: "こ (ko) + les deux petits traits du dakuten ゛ : le son devient « go »."
+  - id: ja.h.za
+    char: ざ
+    script: hiragana
+    romaji: za
+    row: z
+    kind: dakuten
+    order: 52
+    strokes: 5
+    similar: [ja.h.sa]
+    mnemonic: "さ (sa) + les deux petits traits du dakuten ゛ : le son devient « za »."
+  - id: ja.h.ji
+    char: じ
+    script: hiragana
+    romaji: ji
+    accept: [ji, zi]
+    row: z
+    kind: dakuten
+    order: 53
+    strokes: 3
+    similar: [ja.h.shi, ja.h.di]
+    mnemonic: "し (shi) + les deux petits traits du dakuten ゛ : le son devient « ji »."
+  - id: ja.h.zu
+    char: ず
+    script: hiragana
+    romaji: zu
+    row: z
+    kind: dakuten
+    order: 54
+    strokes: 4
+    similar: [ja.h.su, ja.h.du]
+    mnemonic: "す (su) + les deux petits traits du dakuten ゛ : le son devient « zu »."
+  - id: ja.h.ze
+    char: ぜ
+    script: hiragana
+    romaji: ze
+    row: z
+    kind: dakuten
+    order: 55
+    strokes: 5
+    similar: [ja.h.se]
+    mnemonic: "せ (se) + les deux petits traits du dakuten ゛ : le son devient « ze »."
+  - id: ja.h.zo
+    char: ぞ
+    script: hiragana
+    romaji: zo
+    row: z
+    kind: dakuten
+    order: 56
+    strokes: 3
+    similar: [ja.h.so]
+    mnemonic: "そ (so) + les deux petits traits du dakuten ゛ : le son devient « zo »."
+  - id: ja.h.da
+    char: だ
+    script: hiragana
+    romaji: da
+    row: d
+    kind: dakuten
+    order: 57
+    strokes: 6
+    similar: [ja.h.ta]
+    mnemonic: "た (ta) + les deux petits traits du dakuten ゛ : le son devient « da »."
+  - id: ja.h.di
+    char: ぢ
+    script: hiragana
+    romaji: ji
+    accept: [ji, di, dji]
+    row: d
+    kind: dakuten
+    order: 58
+    strokes: 4
+    similar: [ja.h.chi, ja.h.ji]
+    mnemonic: "ち (chi) + les deux petits traits du dakuten ゛ : le son devient « ji »."
+  - id: ja.h.du
+    char: づ
+    script: hiragana
+    romaji: zu
+    accept: [zu, du, dzu]
+    row: d
+    kind: dakuten
+    order: 59
+    strokes: 3
+    similar: [ja.h.tsu, ja.h.zu]
+    mnemonic: "つ (tsu) + les deux petits traits du dakuten ゛ : le son devient « zu »."
+  - id: ja.h.de
+    char: で
+    script: hiragana
+    romaji: de
+    row: d
+    kind: dakuten
+    order: 60
+    strokes: 3
+    similar: [ja.h.te]
+    mnemonic: "て (te) + les deux petits traits du dakuten ゛ : le son devient « de »."
+  - id: ja.h.do
+    char: ど
+    script: hiragana
+    romaji: do
+    row: d
+    kind: dakuten
+    order: 61
+    strokes: 4
+    similar: [ja.h.to]
+    mnemonic: "と (to) + les deux petits traits du dakuten ゛ : le son devient « do »."
+  - id: ja.h.ba
+    char: ば
+    script: hiragana
+    romaji: ba
+    row: b
+    kind: dakuten
+    order: 62
+    strokes: 5
+    similar: [ja.h.ha, ja.h.pa]
+    mnemonic: "は (ha) + les deux petits traits du dakuten ゛ : le son devient « ba »."
+  - id: ja.h.bi
+    char: び
+    script: hiragana
+    romaji: bi
+    row: b
+    kind: dakuten
+    order: 63
+    strokes: 3
+    similar: [ja.h.hi, ja.h.pi]
+    mnemonic: "ひ (hi) + les deux petits traits du dakuten ゛ : le son devient « bi »."
+  - id: ja.h.bu
+    char: ぶ
+    script: hiragana
+    romaji: bu
+    row: b
+    kind: dakuten
+    order: 64
+    strokes: 6
+    similar: [ja.h.fu, ja.h.pu]
+    mnemonic: "ふ (fu) + les deux petits traits du dakuten ゛ : le son devient « bu »."
+  - id: ja.h.be
+    char: べ
+    script: hiragana
+    romaji: be
+    row: b
+    kind: dakuten
+    order: 65
+    strokes: 3
+    similar: [ja.h.he, ja.h.pe]
+    mnemonic: "へ (he) + les deux petits traits du dakuten ゛ : le son devient « be »."
+  - id: ja.h.bo
+    char: ぼ
+    script: hiragana
+    romaji: bo
+    row: b
+    kind: dakuten
+    order: 66
+    strokes: 6
+    similar: [ja.h.ho, ja.h.po]
+    mnemonic: "ほ (ho) + les deux petits traits du dakuten ゛ : le son devient « bo »."
+  - id: ja.h.pa
+    char: ぱ
+    script: hiragana
+    romaji: pa
+    row: p
+    kind: handakuten
+    order: 67
+    strokes: 4
+    similar: [ja.h.ha, ja.h.ba]
+    mnemonic: "は (ha) + le petit rond du handakuten ゜ : le son devient « pa »."
+  - id: ja.h.pi
+    char: ぴ
+    script: hiragana
+    romaji: pi
+    row: p
+    kind: handakuten
+    order: 68
+    strokes: 2
+    similar: [ja.h.hi, ja.h.bi]
+    mnemonic: "ひ (hi) + le petit rond du handakuten ゜ : le son devient « pi »."
+  - id: ja.h.pu
+    char: ぷ
+    script: hiragana
+    romaji: pu
+    row: p
+    kind: handakuten
+    order: 69
+    strokes: 5
+    similar: [ja.h.fu, ja.h.bu]
+    mnemonic: "ふ (fu) + le petit rond du handakuten ゜ : le son devient « pu »."
+  - id: ja.h.pe
+    char: ぺ
+    script: hiragana
+    romaji: pe
+    row: p
+    kind: handakuten
+    order: 70
+    strokes: 2
+    similar: [ja.h.he, ja.h.be]
+    mnemonic: "へ (he) + le petit rond du handakuten ゜ : le son devient « pe »."
+  - id: ja.h.po
+    char: ぽ
+    script: hiragana
+    romaji: po
+    row: p
+    kind: handakuten
+    order: 71
+    strokes: 5
+    similar: [ja.h.ho, ja.h.bo]
+    mnemonic: "ほ (ho) + le petit rond du handakuten ゜ : le son devient « po »."

@@ -1,0 +1,64 @@
+number: 14
+title: "À la banque et chez l'opticien"
+type: exercise
+story: |
+  Vous devez retirer de l'argent à la <span lang="ja">ぎんこう</span> (banque), puis faire réparer vos <span lang="ja">めがね</span> (lunettes). Avec le dakuten, de nouveaux mots apparaissent !
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne G et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne G)"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [kagi, tamago, megane, hiragana, nihongo, gogo, eiga, genki, kagami, ginkou]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : à la banque et chez l'opticien"
+    questions:
+      - prompt: "Le panneau ぎんこう indique…"
+        choices: ["une banque", "une gare", "un hôpital", "une école"]
+        answer: 0
+        explanation: "ぎんこう (ginkou) = banque."
+      - prompt: "Vous avez perdu vos めがね. Ce sont…"
+        choices: ["vos lunettes", "vos clés", "vos chaussures", "vos billets"]
+        answer: 0
+        explanation: "めがね (megane) = lunettes."
+      - prompt: "Au petit-déjeuner, たまご désigne…"
+        choices: ["un œuf", "du pain", "du riz", "du thé"]
+        answer: 0
+        explanation: "たまご (tamago) = œuf."
+      - prompt: "Comment se lit かぎ ?"
+        choices: ["kagi", "kaki", "gagi", "kage"]
+        answer: 0
+        explanation: "か (ka) + ぎ (gi) = kagi, la clé."
+  - type: test
+    title: "Test de maîtrise : la ligne G"
+    items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go]
+    count: 20
+    review: 6
+hints:
+  - "゛ (deux petits traits) : K devient G."
+  - "ぎ se lit « gui » (g dur)."
+  - "Regardez toujours le coin en haut à droite du caractère."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ga gi gu ge go** — ゛ transforme K en G (g dur).

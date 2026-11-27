@@ -1,0 +1,64 @@
+number: 9
+title: "Au bord de la mer"
+type: exercise
+story: |
+  Journée à la plage : la <span lang="ja">うみ</span> (mer), puis une petite <span lang="ja">まち</span> (ville) de pêcheurs où l'on sert des <span lang="ja">さしみ</span> très frais.
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne M et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne M)"
+    generate: { items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [umi, machi, sashimi, mimi, mushi, me, momo, namae, atama, musume, mise]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : au bord de la mer"
+    questions:
+      - prompt: "Un panneau avec une flèche indique うみ. Vous allez vers…"
+        choices: ["la mer", "la montagne", "la gare", "l'hôtel"]
+        answer: 0
+        explanation: "うみ (umi) = mer."
+      - prompt: "Au restaurant, さしみ désigne…"
+        choices: ["du poisson cru en tranches", "de la soupe", "des nouilles", "du riz frit"]
+        answer: 0
+        explanation: "さしみ (sashimi)."
+      - prompt: "Sur une boutique, l'enseigne dit みせ. C'est…"
+        choices: ["un magasin", "une maison", "une école", "un temple"]
+        answer: 0
+        explanation: "みせ (mise) = magasin."
+      - prompt: "Comment se lit もも ?"
+        choices: ["momo", "nono", "mumu", "meme"]
+        answer: 0
+        explanation: "もも (momo) = pêche, le fruit."
+  - type: test
+    title: "Test de maîtrise : la ligne M"
+    items: [ja.h.ma, ja.h.mi, ja.h.mu, ja.h.me, ja.h.mo]
+    count: 20
+    review: 6
+hints:
+  - "め n'a pas de boucle, ぬ en a une."
+  - "も = l'hameçon し + deux traits horizontaux."
+  - "む se lit « mou »."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **ma mi mu me mo** — aucune exception. め sans boucle, ぬ avec.

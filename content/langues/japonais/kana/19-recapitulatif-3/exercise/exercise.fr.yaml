@@ -1,0 +1,53 @@
+number: 19
+title: "Le grand départ"
+type: recap
+story: |
+  Dernier jour : valise, gare, sortie, restaurant… Les mots à dakuten et handakuten sont partout. Montrez que vous les maîtrisez !
+instructions: |
+  Toutes les lignes vues sont mélangées. Le **test de maîtrise** final (au moins 90 %) valide le récapitulatif.
+steps:
+  - type: qcm
+    title: "Tous les caractères, mélangés"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go, ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo, ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do, ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo, ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], ask: kana, count: 20 }
+  - type: qcm
+    title: "Les paires pièges"
+    generate: { items: [ja.h.ba, ja.h.pa, ja.h.bi, ja.h.pi, ja.h.bu, ja.h.pu, ja.h.ji, ja.h.di, ja.h.zu, ja.h.du, ja.h.ka, ja.h.ga], ask: romaji, count: 15 }
+  - type: saisie
+    title: "Tapez la lecture"
+    generate: { items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go, ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo, ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do, ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo, ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po], count: 15 }
+  - type: trace
+    title: "Tracé libre des caractères pièges"
+    mode: free
+    items: [ja.h.ba, ja.h.pa, ja.h.bi, ja.h.pi, ja.h.bu, ja.h.pu, ja.h.ji, ja.h.di, ja.h.zu, ja.h.du, ja.h.ka, ja.h.ga]
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [tamago, megane, mizu, chizu, deguchi, tomodachi, kaban, soba, kanpai, tenpura, hiragana, kazoku]
+    count: 10
+  - type: qcm
+    title: "Mise en situation : le grand départ"
+    questions:
+      - prompt: "Dans la gare, vous cherchez la でぐち :"
+        choices: ["la sortie", "le quai", "les toilettes", "le guichet"]
+        answer: 0
+      - prompt: "Vous ne trouvez plus votre かばん :"
+        choices: ["votre sac", "votre clé", "votre carte", "votre billet"]
+        answer: 0
+      - prompt: "Au restaurant, on trinque en disant…"
+        choices: ["かんぱい", "ばんごはん", "ごご", "げんき"]
+        answer: 0
+      - prompt: "Sur le menu : たまご. C'est…"
+        choices: ["un œuf", "une crevette", "du poisson", "de la viande"]
+        answer: 0
+      - prompt: "Comment se lit ひらがな ?"
+        choices: ["hiragana", "hirakana", "hiragama", "firagana"]
+        answer: 0
+        explanation: "ひ・ら・が・な = hiragana !"
+  - type: test
+    title: "Test de maîtrise : toutes les lignes"
+    items: [ja.h.ga, ja.h.gi, ja.h.gu, ja.h.ge, ja.h.go, ja.h.za, ja.h.ji, ja.h.zu, ja.h.ze, ja.h.zo, ja.h.da, ja.h.di, ja.h.du, ja.h.de, ja.h.do, ja.h.ba, ja.h.bi, ja.h.bu, ja.h.be, ja.h.bo, ja.h.pa, ja.h.pi, ja.h.pu, ja.h.pe, ja.h.po]
+    count: 30
+    review: 0
+hints:
+  - "Cherchez le détail qui change : une boucle, un trait en plus, le sens d'une courbe."
+  - "Relisez les fiches du cours : chaque moyen mnémotechnique insiste sur la différence avec le caractère voisin."
+solutionAfterAttempts: 2

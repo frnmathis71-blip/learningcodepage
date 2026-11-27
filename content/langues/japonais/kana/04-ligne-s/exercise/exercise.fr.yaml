@@ -1,0 +1,64 @@
+number: 4
+title: "Au konbini"
+type: exercise
+story: |
+  Première pause au **konbini** (la supérette japonaise ouverte jour et nuit). Les étiquettes sont écrites en hiragana : <span lang="ja">すし</span>, <span lang="ja">おかし</span>, <span lang="ja">すいか</span>… Avec la ligne S, vous allez pouvoir faire vos courses !
+instructions: |
+  Les étapes vont du plus facile au plus difficile, et vous pouvez les faire en plusieurs fois. Le **test de maîtrise** final (au moins 90 %) valide la ligne S et débloque la leçon suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne S)"
+    generate: { items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so]
+  - type: saisie
+    title: "Révision : la nouvelle ligne et toutes les précédentes"
+    generate: { items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so], count: 10, review: 5 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [sushi, asa, isu, kasa, shio, sekai, suki, okashi, suika, uso]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : au konbini"
+    questions:
+      - prompt: "Sur une barquette, l'étiquette indique すし. Qu'achetez-vous ?"
+        choices: ["Des sushis", "Du riz nature", "Du thé", "Des nouilles"]
+        answer: 0
+        explanation: "すし = sushi."
+      - prompt: "Le rayon marqué おかし propose…"
+        choices: ["des friandises et gâteaux", "des médicaments", "des journaux", "des parapluies"]
+        answer: 0
+        explanation: "おかし (okashi) = friandises, gâteaux."
+      - prompt: "Il pleut : vous cherchez le présentoir marqué…"
+        choices: ["かさ", "いす", "しお", "あさ"]
+        answer: 0
+        explanation: "かさ (kasa) = parapluie."
+      - prompt: "Comment se lit すいか ?"
+        choices: ["suika", "shuika", "suiki", "sueka"]
+        answer: 0
+        explanation: "す (su) + い (i) + か (ka) : la pastèque !"
+  - type: test
+    title: "Test de maîtrise : la ligne S"
+    items: [ja.h.sa, ja.h.shi, ja.h.su, ja.h.se, ja.h.so]
+    count: 20
+    review: 6
+hints:
+  - "し se lit « shi » (comme le « chi » de chiffon)."
+  - "さ : un seul trait horizontal ; き : deux."
+  - "す fait une boucle sur son trait vertical."
+solutionAfterAttempts: 2
+solutionNotes: |
+  **sa shi su se so** — une seule exception : し = **shi**.
