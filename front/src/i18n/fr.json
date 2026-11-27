@@ -47,7 +47,8 @@
   "diagnostics.title": "Erreurs de compilation",
   "tests.title": "Tests",
   "sandbox.title": "Bac à sable",
-  "sandbox.intro": "Écrivez du TypeScript librement, puis cliquez sur « Exécuter ». Le code est gardé dans ce navigateur.",
+  "sandbox.intro": "Écrivez du code librement, puis cliquez sur « Exécuter ». Le code est gardé dans ce navigateur.",
+  "sandbox.language": "Langage :",
   "notFound.title": "Page introuvable",
   "notFound.back": "Retour à l'accueil",
   "footer.text": "Le code s'exécute uniquement dans votre navigateur."

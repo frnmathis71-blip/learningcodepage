@@ -13,20 +13,19 @@ import { loadAllContent, loadLesson } from '../build/content-loader';
 import { runTests } from './node-runner';
 
 const contentDir = path.resolve(__dirname, '../../content');
-const realConsole = globalThis.console;
 
 for (const lang of loadAllContent(contentDir)) {
-  // Seul le runner TypeScript existe dans Node pour l'instant.
-  if (lang.meta.runner !== 'typescript') continue;
-  describe(`${lang.meta.id}`, () => {
+  const runner = lang.meta.runner;
+  // Seuls les runners TypeScript et JavaScript existent dans Node pour l'instant.
+  if (runner !== 'typescript' && runner !== 'javascript') continue;
+  describe(lang.meta.id, () => {
     for (const summary of lang.lessons) {
       const { exercise } = loadLesson(contentDir, lang.meta.id, summary.slug);
       if (!exercise) continue;
       const spec = { tests: exercise.tests, validation: exercise.validation, timeoutMs: exercise.timeoutMs };
 
       test(`${summary.slug} : la solution est acceptée`, async () => {
-        const report = await runTests(exercise.solution, spec);
-        globalThis.console = realConsole;
+        const report = await runTests(exercise.solution, spec, runner);
         const failures = report.outcomes.filter((o) => !o.passed).map((o) => o.message);
         const diags = report.compile.diagnostics.map((d) => `${d.file}:${d.line} TS${d.code} ${d.message}`);
         const failedTests = report.run?.tests.filter((t) => !t.passed).map((t) => `${t.name} : ${t.message}`) ?? [];
@@ -34,8 +33,7 @@ for (const lang of loadAllContent(contentDir)) {
       });
 
       test(`${summary.slug} : le code de départ est refusé`, async () => {
-        const report = await runTests(exercise.starter, spec);
-        globalThis.console = realConsole;
+        const report = await runTests(exercise.starter, spec, runner);
         expect(report.passed).toBe(false);
       });
     }

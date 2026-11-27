@@ -13,9 +13,22 @@ import { AMBIENT_DTS, AMBIENT_FILE_NAME } from './ambient';
 
 export type TypeScriptModule = typeof TS;
 
+/**
+ * Le même compilateur sert à deux langages :
+ *  - 'typescript' : vérification complète des types (mode strict) ;
+ *  - 'javascript' : fichiers .js analysés SANS vérification de types
+ *    (checkJs: false) — seules les erreurs de syntaxe sont signalées, comme
+ *    le ferait un navigateur avant d'exécuter le code.
+ */
+export type ScriptLanguage = 'typescript' | 'javascript';
+
 /** Options du compilateur imposées aux élèves : mode strict, JS moderne, pas de DOM. */
-export function compilerOptions(ts: TypeScriptModule): TS.CompilerOptions {
+export function compilerOptions(ts: TypeScriptModule, language: ScriptLanguage = 'typescript'): TS.CompilerOptions {
   return {
+    allowJs: language === 'javascript',
+    checkJs: false,
+    // Dossier de sortie virtuel : évite d'écraser main.js quand la source est déjà du JS.
+    outDir: '/out',
     strict: true,
     target: ts.ScriptTarget.ES2022,
     lib: ['lib.es2022.d.ts'],
@@ -41,8 +54,9 @@ export function compileProgram(
   ts: TypeScriptModule,
   libFiles: ReadonlyMap<string, string>,
   files: SourceFile[],
+  language: ScriptLanguage = 'typescript',
 ): CompileResult & { program: TS.Program } {
-  const options = compilerOptions(ts);
+  const options = compilerOptions(ts, language);
 
   // 1. Système de fichiers virtuel : tout est en mémoire.
   const sources = new Map<string, string>();
@@ -68,9 +82,10 @@ export function compileProgram(
     getDefaultLibFileName: () => '/lib.es2022.d.ts',
     getDefaultLibLocation: () => '/',
     writeFile(fileName, text) {
-      // "/main.js" → "main.ts" : on range la sortie sous le nom du source.
-      const base = fileName.replace(/^\//, '').replace(/\.js$/, '.ts');
-      output[base] = text;
+      // "/out/main.js" → rangé sous le nom du fichier source ("main.ts" ou "main.js").
+      const stem = fileName.replace(/^\/out\//, '').replace(/\.js$/, '');
+      const source = files.find((f) => f.name.replace(/\.(ts|js)$/, '') === stem);
+      if (source) output[source.name] = text;
     },
     getCurrentDirectory: () => '/',
     getDirectories: () => [],

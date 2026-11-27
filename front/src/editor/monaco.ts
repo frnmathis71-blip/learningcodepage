@@ -8,7 +8,9 @@
  * ~80 langages fournis, pour alléger le fichier.
  */
 import * as monaco from 'monaco-editor/editor';
+import './contributions';
 import 'monaco-editor/languages/definitions/typescript/register';
+import 'monaco-editor/languages/definitions/javascript/register';
 import * as tsLanguage from 'monaco-editor/languages/features/typescript/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import TsWorker from 'monaco-editor/languages/features/typescript/ts.worker?worker';
@@ -39,5 +41,18 @@ ts.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: fals
 // Analyse immédiate de tous les fichiers ouverts (code élève + tests).
 ts.setEagerModelSync(true);
 ts.addExtraLib(AMBIENT_DTS, 'file://' + AMBIENT_FILE_NAME);
+
+// JavaScript : même moteur, mais sans vérification de types (comme le runner).
+const js = tsLanguage.javascriptDefaults;
+js.setCompilerOptions({
+  target: 9 as tsLanguage.ScriptTarget,
+  lib: ['es2022'],
+  allowJs: true,
+  checkJs: false,
+  allowNonTsExtensions: true,
+});
+js.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: false, noSuggestionDiagnostics: true });
+js.setEagerModelSync(true);
+js.addExtraLib(AMBIENT_DTS, 'file://' + AMBIENT_FILE_NAME);
 
 export { monaco };

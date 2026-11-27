@@ -15,7 +15,10 @@ export interface CodeEditorProps {
   /** Identifiant unique du fichier (ex. "typescript/01-introduction"). */
   path: string;
   value: string;
+  /** Langage Monaco : "typescript" ou "javascript". */
   language: string;
+  /** Nom du fichier élève, ex. "main.ts" ou "main.js". */
+  fileName: string;
   onChange: (value: string) => void;
   extraFiles?: { name: string; content: string }[];
   /** Raccourci Ctrl/Cmd + Entrée. */
@@ -23,7 +26,7 @@ export interface CodeEditorProps {
   ariaLabel: string;
 }
 
-export default function CodeEditor({ path, value, language, onChange, extraFiles = [], onRun, ariaLabel }: CodeEditorProps) {
+export default function CodeEditor({ path, value, language, fileName, onChange, extraFiles = [], onRun, ariaLabel }: CodeEditorProps) {
   const container = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const theme = useTheme();
@@ -35,7 +38,7 @@ export default function CodeEditor({ path, value, language, onChange, extraFiles
 
   // Création de l'éditeur et du modèle (le « document » édité).
   useEffect(() => {
-    const uri = monaco.Uri.parse(`file:///${path}/main.ts`);
+    const uri = monaco.Uri.parse(`file:///${path}/${fileName}`);
     const model = monaco.editor.getModel(uri) ?? monaco.editor.createModel(value, language, uri);
     model.setValue(value);
     const extras = extraFiles.map((f) => {
@@ -70,7 +73,7 @@ export default function CodeEditor({ path, value, language, onChange, extraFiles
     };
     // L'éditeur est recréé seulement si on change d'exercice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  }, [path, fileName]);
 
   // Remplacement du contenu depuis l'extérieur (réinitialiser, solution).
   useEffect(() => {

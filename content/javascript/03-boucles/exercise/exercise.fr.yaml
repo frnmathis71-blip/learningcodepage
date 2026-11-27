@@ -1,0 +1,47 @@
+number: 3
+title: "Les statistiques de la liste"
+type: exercise
+story: |
+  Le tableau de bord de TaskFlow doit afficher trois statistiques : le nombre
+  de tâches terminées, le temps total prévu, et la position de la première
+  tâche urgente.
+
+  Les trois fonctions sont écrites… mais la première bloque l'application,
+  la deuxième affiche `NaN`, et la troisième n'est pas terminée.
+instructions: |
+  1. `countDone(doneFlags)` reçoit un tableau de booléens (par exemple
+     `[true, false, true]`) et renvoie le nombre de `true` (ici `2`).
+     **Elle tourne à l'infini** : trouvez pourquoi (cliquez sur *Exécuter*).
+  2. `totalMinutes(durations)` renvoie la somme des durées. Elle renvoie
+     `NaN` : corrigez-la.
+  3. `firstUrgentIndex(priorities)` renvoie l'**indice** de la première
+     priorité égale à `1`, ou `-1` s'il n'y en a aucune.
+
+  Les trois fonctions doivent aussi fonctionner avec un tableau vide `[]`.
+validation:
+  - kind: compile-ok
+  - kind: runtime
+hints:
+  - |
+    Dans `countDone`, la variable `i` ne change jamais : la condition
+    `i < doneFlags.length` reste vraie pour toujours. Ajoutez `i++` dans la
+    boucle (en dehors du `if`).
+  - |
+    Dans `totalMinutes`, regardez la condition `i <= durations.length` : le
+    dernier indice d'un tableau de 3 éléments est 2, pas 3. Ou plus simple :
+    une boucle `for (const minutes of durations)`.
+  - |
+    Pour `firstUrgentIndex`, il faut l'indice : une boucle `for` classique.
+    Dès qu'une priorité vaut `1`, faites `return i;`. Après la boucle (rien
+    trouvé), `return -1;`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - **Boucle infinie** : dans un `while`, c'est à vous de faire avancer le
+    compteur. Oublier `i++` fige le programme. Ici, une boucle `for…of` aurait
+    évité le problème.
+  - **NaN** : avec `<=`, la boucle lisait `durations[3]`, qui vaut `undefined`,
+    et `90 + undefined` donne `NaN`. `for…of` élimine ce risque.
+  - **Recherche** : `return i` à l'intérieur de la boucle arrête tout dès que
+    l'on a trouvé. Le `return -1` après la boucle n'est atteint que si on n'a
+    rien trouvé. (On verra plus tard la méthode toute faite `findIndex`.)
+timeoutMs: 3000

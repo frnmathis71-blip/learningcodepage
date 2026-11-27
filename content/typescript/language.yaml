@@ -4,4 +4,5 @@ title: TypeScript
 description: "Du JavaScript avec des types : le langage le plus utilisé pour les applications web professionnelles."
 runner: typescript        # voir front/src/runners/registry.ts
 editorLanguage: typescript
-order: 1
+fileExtension: ts
+order: 2

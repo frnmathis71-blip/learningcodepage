@@ -10,18 +10,19 @@ import { useEffect, useRef } from 'react';
  * composant disparaît (changement de page dans le site).
  */
 export function useAutosave(value: string, save: (value: string) => void, delayMs = 500): void {
-  const latest = useRef({ value, save, dirty: false });
+  // saved = dernière valeur écrite (au départ, celle qu'on vient de charger) :
+  // tant que rien n'a changé, on n'écrit rien.
+  const latest = useRef({ value, save, saved: value });
   latest.current.value = value;
   latest.current.save = save;
 
   const flush = (): void => {
-    if (!latest.current.dirty) return;
-    latest.current.dirty = false;
+    if (latest.current.value === latest.current.saved) return;
+    latest.current.saved = latest.current.value;
     latest.current.save(latest.current.value);
   };
 
   useEffect(() => {
-    latest.current.dirty = true;
     const id = window.setTimeout(flush, delayMs);
     return () => window.clearTimeout(id);
   }, [value, delayMs]);

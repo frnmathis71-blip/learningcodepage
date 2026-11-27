@@ -16,6 +16,8 @@ export const languageSchema = z.object({
   runner: z.string(),
   /** Langage Monaco pour la coloration (typescript, python, php, sql…). */
   editorLanguage: z.string(),
+  /** Extension des fichiers d'exercice : starter.<ext>, solution.<ext>, tests.<ext>. */
+  fileExtension: z.enum(['ts', 'js']),
   order: z.number().int(),
 });
 

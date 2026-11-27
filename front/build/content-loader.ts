@@ -3,7 +3,7 @@
  *
  * Pour chaque langage : content/<langage>/language.yaml
  * Pour chaque leçon   : content/<langage>/<NN-slug>/lesson.fr.md
- *                       content/<langage>/<NN-slug>/exercise/{exercise.fr.yaml, starter.ts, solution.ts, tests.ts}
+ *                       content/<langage>/<NN-slug>/exercise/{exercise.fr.yaml, starter, solution, tests}.<ts|js>
  *
  * Le Markdown est converti en HTML ICI, à la compilation : le navigateur ne
  * télécharge aucune bibliothèque Markdown, et le HTML provient uniquement de
@@ -153,7 +153,13 @@ export function listLanguages(contentDir: string): string[] {
     .map((d) => d.name);
 }
 
+function readLanguageMeta(contentDir: string, language: string): LanguageMeta {
+  const langFile = path.join(contentDir, language, 'language.yaml');
+  return parseWith(languageSchema, parseYaml(read(langFile)), langFile);
+}
+
 export function loadLesson(contentDir: string, language: string, slug: string): LessonData {
+  const ext = readLanguageMeta(contentDir, language).fileExtension;
   const dir = path.join(contentDir, language, slug);
   const lessonFile = path.join(dir, 'lesson.fr.md');
   const { data, body } = splitFrontMatter(read(lessonFile), lessonFile);
@@ -173,9 +179,9 @@ export function loadLesson(contentDir: string, language: string, slug: string): 
       storyHtml: renderMarkdown(story),
       instructionsHtml: renderMarkdown(instructions),
       solutionNotesHtml: renderMarkdown(solutionNotes),
-      starter: read(path.join(exDir, 'starter.ts')),
-      solution: read(path.join(exDir, 'solution.ts')),
-      tests: opt('tests.ts'),
+      starter: read(path.join(exDir, `starter.${ext}`)),
+      solution: read(path.join(exDir, `solution.${ext}`)),
+      tests: opt(`tests.${ext}`),
     };
   }
 
@@ -193,8 +199,7 @@ export function loadLesson(contentDir: string, language: string, slug: string): 
 }
 
 export function loadLanguage(contentDir: string, language: string): LanguageData {
-  const langFile = path.join(contentDir, language, 'language.yaml');
-  const meta = parseWith(languageSchema, parseYaml(read(langFile)), langFile);
+  const meta = readLanguageMeta(contentDir, language);
   const slugs = fs
     .readdirSync(path.join(contentDir, language), { withFileTypes: true })
     .filter((d) => d.isDirectory() && LESSON_DIR.test(d.name))

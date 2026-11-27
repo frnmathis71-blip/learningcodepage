@@ -9,6 +9,8 @@ import type { LanguageRunner } from './core/types';
 
 const loaders: Record<string, () => Promise<LanguageRunner>> = {
   typescript: () => import('./typescript/runner').then((m) => m.typescriptRunner),
+  // JavaScript réutilise le runner TypeScript (même compilateur, sans vérification de types).
+  javascript: () => import('./typescript/runner').then((m) => m.javascriptRunner),
   // python: () => import('./python/runner').then((m) => m.pythonRunner),
 };
 

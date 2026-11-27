@@ -1,14 +1,26 @@
-/** Bac à sable : écrire et exécuter du TypeScript librement, hors exercices. */
+/** Bac à sable : écrire et exécuter du code librement, hors exercices. */
 import { useEffect, useState } from 'react';
 import { LazyCodeEditor } from '../components/LazyCodeEditor';
 import { ConsoleOutput, DiagnosticsList } from '../components/OutputPanel';
 import { t } from '../i18n';
+import { getLanguages } from '../lib/content';
 import { prefsStore } from '../lib/storage';
 import { useAutosave } from '../lib/useAutosave';
 import type { CompileResult, RunResult } from '../runners/core/types';
 import { getRunner } from '../runners/registry';
 
-const DEFAULT_CODE = `// Bac à sable : testez ce que vous voulez !
+const DEFAULT_CODE: Record<string, string> = {
+  javascript: `// Bac à sable JavaScript : testez ce que vous voulez !
+const tasks = [
+  { title: "Installer Node.js", done: true },
+  { title: "Apprendre JavaScript", done: false },
+];
+
+for (const task of tasks) {
+  console.log(\`\${task.done ? "✅" : "⬜"} \${task.title}\`);
+}
+`,
+  typescript: `// Bac à sable TypeScript : testez ce que vous voulez !
 type Task = { title: string; done: boolean };
 
 const tasks: Task[] = [
@@ -19,24 +31,40 @@ const tasks: Task[] = [
 for (const task of tasks) {
   console.log(\`\${task.done ? "✅" : "⬜"} \${task.title}\`);
 }
-`;
+`,
+};
 
 export default function SandboxPage() {
-  const [code, setCode] = useState(() => prefsStore.getSandboxCode() ?? DEFAULT_CODE);
+  const languages = getLanguages();
+  const [langId, setLangId] = useState(() => prefsStore.getSandboxLanguage() ?? languages[0]?.meta.id ?? 'javascript');
+  const lang = languages.find((l) => l.meta.id === langId) ?? languages[0]!;
+  const [code, setCode] = useState(() => prefsStore.getSandboxCode(langId) ?? DEFAULT_CODE[langId] ?? '');
   const [result, setResult] = useState<{ compile: CompileResult; run?: RunResult } | null>(null);
   const [busy, setBusy] = useState(false);
+  const mainFile = `main.${lang.meta.fileExtension}`;
 
   useEffect(() => {
     document.title = `${t('sandbox.title')} · ${t('app.name')}`;
-    void getRunner('typescript').then((r) => r.load());
   }, []);
 
-  useAutosave(code, prefsStore.setSandboxCode);
+  useEffect(() => {
+    void getRunner(lang.meta.runner).then((r) => r.load());
+  }, [lang.meta.runner]);
+
+  useAutosave(code, (value) => prefsStore.setSandboxCode(langId, value));
+
+  const changeLanguage = (id: string): void => {
+    prefsStore.setSandboxCode(langId, code); // garde le code de l'autre langage
+    prefsStore.setSandboxLanguage(id);
+    setLangId(id);
+    setCode(prefsStore.getSandboxCode(id) ?? DEFAULT_CODE[id] ?? '');
+    setResult(null);
+  };
 
   const run = async () => {
     setBusy(true);
     try {
-      const runner = await getRunner('typescript');
+      const runner = await getRunner(lang.meta.runner);
       const compile = await runner.compile([{ name: runner.mainFile, content: code }]);
       // Dans le bac à sable, on exécute même s'il y a des erreurs de types :
       // utile pour expérimenter (le JavaScript est quand même produit).
@@ -53,15 +81,34 @@ export default function SandboxPage() {
         <h1>{t('sandbox.title')}</h1>
         <p className="muted">{t('sandbox.intro')}</p>
         <div className="toolbar">
+          <label>
+            {t('sandbox.language')}{' '}
+            <select value={langId} onChange={(e) => changeLanguage(e.target.value)}>
+              {languages.map((l) => (
+                <option key={l.meta.id} value={l.meta.id}>
+                  {l.meta.title}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="button" className="button button-primary" onClick={run} disabled={busy} title="Ctrl + Entrée">
             ▶ {t('exercise.run')}
           </button>
         </div>
       </div>
-      <LazyCodeEditor path="sandbox" value={code} language="typescript" onChange={setCode} onRun={run} ariaLabel="Bac à sable TypeScript" />
+      <LazyCodeEditor
+        key={langId}
+        path={`sandbox/${langId}`}
+        value={code}
+        language={lang.meta.editorLanguage}
+        fileName={mainFile}
+        onChange={setCode}
+        onRun={run}
+        ariaLabel={`Bac à sable ${lang.meta.title}`}
+      />
       <div className="output" aria-live="polite">
         {busy && <p className="muted">{t('exercise.working')}</p>}
-        {result && <DiagnosticsList diagnostics={result.compile.diagnostics} mainFile="main.ts" />}
+        {result && <DiagnosticsList diagnostics={result.compile.diagnostics} mainFile={mainFile} />}
         <ConsoleOutput run={result?.run} />
       </div>
     </div>

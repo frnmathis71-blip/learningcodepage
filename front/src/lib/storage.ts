@@ -87,6 +87,8 @@ export const prefsStore = {
       /* ignore */
     }
   },
-  getSandboxCode: (): string | null => readJson<string | null>('sandbox', null),
-  setSandboxCode: (code: string): void => writeJson('sandbox', code),
+  getSandboxCode: (language: string): string | null => readJson<string | null>(`sandbox:${language}`, null),
+  setSandboxCode: (language: string, code: string): void => writeJson(`sandbox:${language}`, code),
+  getSandboxLanguage: (): string | null => readJson<string | null>('sandbox-language', null),
+  setSandboxLanguage: (language: string): void => writeJson('sandbox-language', language),
 };

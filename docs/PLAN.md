@@ -602,9 +602,25 @@ mais :
   dans des encadrés « Et en JavaScript ? » ;
 - des encadrés « Comparaison avec PHP » s'appuient sur ce que vous connaissez
   du BTS SIO SLAM (types de PHP 8, classes, interfaces…) ;
-- **proposition** : 2 leçons de « mise à niveau JavaScript » (0a : variables,
-  conditions, boucles, fonctions ; 0b : tableaux, objets, méthodes `map`,
-  `filter`, `find`) à insérer avant la leçon 2. À valider avant l'étape 5.
+- **décision (validée)** : un **parcours JavaScript complet** passe AVANT
+  TypeScript (`content/javascript/`, runner `javascript` qui réutilise le
+  compilateur TS sans vérification de types) :
+
+  | N° | Leçon | État |
+  |---|---|---|
+  | 1 | Console, variables, types de base | ✅ |
+  | 2 | Opérateurs et conditions | ✅ |
+  | 3 | Boucles | ✅ |
+  | 4 | Fonctions (fléchées, paramètres par défaut, portée) | à faire |
+  | 5 | Tableaux (`map`, `filter`, `find`, `reduce`…) | à faire |
+  | 6 | Objets (déstructuration, spread, JSON) | à faire |
+  | 7 | Exercice récapitulatif : TaskFlow en JavaScript | à faire |
+  | 8 | Classes | à faire |
+  | 9 | Erreurs et modules | à faire |
+  | 10 | Asynchrone (`Promise`, `async`/`await`) | à faire |
+
+  Le parcours TypeScript reprend ensuite le code TaskFlow écrit en JavaScript
+  pour le typer.
 
 ## 12. Feuille de route
 

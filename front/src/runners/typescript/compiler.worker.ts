@@ -3,13 +3,15 @@
  * dans un fil d'exécution séparé, pour que la page reste fluide pendant
  * l'analyse du code.
  *
- * Protocole : la page envoie { id, files, forbid? }, le worker répond
+ * Sert à TypeScript ET à JavaScript (seulement la syntaxe pour JS).
+ *
+ * Protocole : la page envoie { id, language, files, forbid? }, le worker répond
  * { id, result, forbidden }.
  */
 import ts from 'typescript';
 import frMessages from 'typescript/lib/fr/diagnosticMessages.generated.json?raw';
 import type { SourceFile } from '../core/types';
-import { compileProgram, findForbidden } from './compile';
+import { compileProgram, findForbidden, type ScriptLanguage } from './compile';
 
 // Vite regroupe ici, au moment du build, tous les fichiers lib.es*.d.ts
 // (définitions de Array, Promise, Map…). `eager: true` : inclus directement.
@@ -34,13 +36,14 @@ ts.validateLocaleAndSetLanguage('fr', {
 
 export interface CompileRequest {
   id: number;
+  language: ScriptLanguage;
   files: SourceFile[];
   forbid?: { file: string; patterns: string[] };
 }
 
 self.onmessage = (e: MessageEvent<CompileRequest>) => {
-  const { id, files, forbid } = e.data;
-  const { program, ...result } = compileProgram(ts, libFiles, files);
+  const { id, language, files, forbid } = e.data;
+  const { program, ...result } = compileProgram(ts, libFiles, files, language);
   const forbidden = forbid ? findForbidden(ts, program, forbid.file, forbid.patterns) : [];
   self.postMessage({ id, result, forbidden });
 };

@@ -37,6 +37,8 @@ type Output =
 
 function Exercise({ lang, slug, exercise }: { lang: LanguageData; slug: string; exercise: ExerciseData }) {
   const language = lang.meta.id;
+  const ext = lang.meta.fileExtension;
+  const mainFile = `main.${ext}`;
   const [code, setCode] = useState(() => codeStore.get(language, slug) ?? exercise.starter);
   const [progress, setProgress] = useState<ExerciseState>(() => exerciseStore.get(language, slug));
   const [output, setOutput] = useState<Output>({ kind: 'none' });
@@ -190,23 +192,24 @@ function Exercise({ lang, slug, exercise }: { lang: LanguageData; slug: string; 
           path={`${language}/${slug}`}
           value={code}
           language={lang.meta.editorLanguage}
+          fileName={mainFile}
           onChange={setCode}
           onRun={run}
-          extraFiles={exercise.tests ? [{ name: 'tests.ts', content: exercise.tests }] : []}
+          extraFiles={exercise.tests ? [{ name: `tests.${ext}`, content: exercise.tests }] : []}
           ariaLabel={`Code de l'exercice ${exercise.title}`}
         />
         <div className="output" aria-live="polite">
           {busy && <p className="muted">{busy === 'engine' ? t('exercise.loadingEngine') : t('exercise.working')}</p>}
           {output.kind === 'run' && (
             <>
-              <DiagnosticsList diagnostics={output.compile.diagnostics} mainFile="main.ts" />
+              <DiagnosticsList diagnostics={output.compile.diagnostics} mainFile={mainFile} />
               <ConsoleOutput run={output.run} />
             </>
           )}
           {output.kind === 'check' && (
             <>
               <ReportView report={output.report} />
-              <DiagnosticsList diagnostics={output.report.compile.diagnostics} mainFile="main.ts" />
+              <DiagnosticsList diagnostics={output.report.compile.diagnostics} mainFile={mainFile} />
               {output.report.run && output.report.run.logs.length > 0 && <ConsoleOutput run={output.report.run} />}
             </>
           )}
