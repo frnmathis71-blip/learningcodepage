@@ -1,0 +1,50 @@
+# Mots d'exemple. Les caractères utilisés par chaque mot sont calculés
+# automatiquement : un exercice ne propose un mot que si tous ses caractères
+# ont déjà été vus (vérifié par les tests du contenu).
+#   accept : lectures acceptées à la saisie (en plus du romaji)
+words:
+  - id: ai
+    kana: あい
+    romaji: ai
+    meaning: "amour"
+  - id: ie
+    kana: いえ
+    romaji: ie
+    meaning: "maison"
+  - id: ue
+    kana: うえ
+    romaji: ue
+    meaning: "dessus, en haut"
+  - id: ao
+    kana: あお
+    romaji: ao
+    meaning: "le bleu"
+  - id: aoi
+    kana: あおい
+    romaji: aoi
+    meaning: "bleu (adjectif)"
+  - id: ii
+    kana: いい
+    romaji: ii
+    meaning: "bon, bien"
+  - id: iie
+    kana: いいえ
+    romaji: iie
+    meaning: "non"
+  - id: e
+    kana: え
+    romaji: e
+    meaning: "dessin, tableau"
+  - id: au
+    kana: あう
+    romaji: au
+    meaning: "rencontrer"
+  - id: iu
+    kana: いう
+    romaji: iu
+    accept: [iu, yuu, yū]
+    meaning: "dire"
+  - id: oi
+    kana: おい
+    romaji: oi
+    meaning: "neveu"

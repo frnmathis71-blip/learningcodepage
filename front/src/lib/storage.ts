@@ -8,6 +8,8 @@
  * - À l'étape 3, cette couche enverra AUSSI les données à l'API quand
  *   l'élève sera connecté : les composants n'auront rien à changer.
  */
+import { review, type ItemState } from './leitner';
+
 const PREFIX = 'lc:v1:';
 
 function readJson<T>(key: string, fallback: T): T {
@@ -66,6 +68,22 @@ export const exerciseStore = {
   },
 };
 
+// ─── Maîtrise par élément (révision espacée) ─────────────────────────────────
+
+
+export const itemStore = {
+  all: (): Record<string, ItemState> => readJson<Record<string, ItemState>>('items', {}),
+  get: (itemId: string): ItemState | undefined => itemStore.all()[itemId],
+  /** Enregistre une réponse et met à jour la boîte de Leitner de l'élément. */
+  record(itemId: string, correct: boolean): ItemState {
+    const all = itemStore.all();
+    const next = review(all[itemId], correct);
+    all[itemId] = next;
+    writeJson('items', all);
+    return next;
+  },
+};
+
 // ─── Préférences ─────────────────────────────────────────────────────────────
 
 export type Theme = 'light' | 'dark';
@@ -89,6 +107,36 @@ export const prefsStore = {
   },
   getSandboxCode: (language: string): string | null => readJson<string | null>(`sandbox:${language}`, null),
   setSandboxCode: (language: string, code: string): void => writeJson(`sandbox:${language}`, code),
+  /** Afficher le romaji sous les caractères (on peut s'en passer progressivement). */
+  getShowRomaji: (): boolean => readJson<boolean>('show-romaji', true),
+  setShowRomaji: (show: boolean): void => writeJson('show-romaji', show),
   getSandboxLanguage: (): string | null => readJson<string | null>('sandbox-language', null),
   setSandboxLanguage: (language: string): void => writeJson('sandbox-language', language),
 };
+
+// ─── Migration des anciennes clés ────────────────────────────────────────────
+
+/**
+ * Avant les catégories, les parcours s'appelaient « javascript » et
+ * « typescript » ; ils s'appellent maintenant « programmation/javascript »…
+ * On renomme une fois pour toutes les clés existantes, pour ne pas perdre la
+ * progression déjà faite.
+ */
+function migrateLegacyKeys(): void {
+  try {
+    const renames: [string, string][] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      const m = key && /^lc:v1:(code|exercise):(javascript|typescript)\/(.+)$/.exec(key);
+      if (m) renames.push([key!, `${PREFIX}${m[1]}:programmation/${m[2]}/${m[3]}`]);
+    }
+    for (const [from, to] of renames) {
+      if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(from)!);
+      localStorage.removeItem(from);
+    }
+  } catch {
+    /* stockage indisponible */
+  }
+}
+migrateLegacyKeys();
+

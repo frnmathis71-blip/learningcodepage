@@ -1,8 +1,0 @@
-# Parcours JavaScript : les bases du langage du web, avant TypeScript.
-id: javascript
-title: JavaScript
-description: "Le langage des navigateurs. Les bases indispensables, comparées à PHP, avant de passer à TypeScript."
-runner: javascript        # réutilise le compilateur TS, sans vérification de types
-editorLanguage: javascript
-fileExtension: js
-order: 1

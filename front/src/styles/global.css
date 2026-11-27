@@ -24,7 +24,9 @@
   --hl-title: #2459c4;
   --hl-type: #0e7490;
   --radius: 10px;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* 'LC Noto Sans JP' en premier : grâce à unicode-range, il ne sert QUE pour les kanas. */
+  --font: 'LC Noto Sans JP', system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --font-jp: 'LC Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
   --mono: 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
   color-scheme: light;
 }
@@ -150,6 +152,7 @@ a {
 .site-header nav a {
   color: var(--text);
   text-decoration: none;
+  white-space: nowrap;
 }
 .site-header nav a.active {
   color: var(--primary);
@@ -562,5 +565,286 @@ a {
   * {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+}
+
+/* ═══ Catégories et parcours ═══════════════════════════════════════════════ */
+.category-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.category-card h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.category-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-family: var(--font-jp);
+  color: var(--primary);
+}
+.track-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.track-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Interrupteur (afficher le romaji) */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+/* Romaji masqué : on garde la place, pour que la mise en page ne saute pas. */
+[data-romaji='off'] .romaji {
+  visibility: hidden;
+}
+
+/* ═══ Caractères japonais dans les cours ═══════════════════════════════════ */
+:lang(ja) {
+  font-family: var(--font-jp);
+}
+.big-inline {
+  font-size: 1.5em;
+}
+.kana-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 1rem 0;
+}
+.kana-card {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+}
+.kana-char {
+  font-family: var(--font-jp);
+  font-size: 4.5rem;
+  line-height: 1.2;
+}
+.kana-card figcaption {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: baseline;
+}
+.kana-card figcaption > span:first-child {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.kana-strokes {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.kana-mnemonic {
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: left;
+  margin: 8px 0 0;
+}
+.word-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+.word-table th,
+.word-table td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+}
+.word-kana {
+  font-size: 1.6rem;
+}
+
+/* ═══ Exercices à étapes (QCM, saisie, lecture) ════════════════════════════ */
+.button-big {
+  font-size: 1.1rem;
+  padding: 12px 22px;
+  margin-top: 1rem;
+}
+.question-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px 20px;
+  margin: 12px 0;
+}
+.question-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.question-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.progress-bar {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+.progress-bar > div {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.2s ease-out;
+}
+.question-prompt {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 12px;
+  text-align: center;
+}
+.big-japanese {
+  font-family: var(--font-jp);
+  font-size: clamp(4rem, 18vw, 7rem);
+  line-height: 1.1;
+}
+.question-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  max-width: 600px;
+}
+/* Gros boutons, faciles à toucher au doigt (min. 56 px de haut). */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.choice {
+  position: relative;
+  min-height: 64px;
+  padding: 10px 14px 10px 40px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.15rem;
+  text-align: left;
+  cursor: pointer;
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.choice:disabled {
+  cursor: default;
+}
+.choice-key {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.choice-japanese {
+  font-family: var(--font-jp);
+  font-size: 2rem;
+}
+.choice-ok {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, var(--surface));
+}
+.choice-ko {
+  border-color: var(--ko);
+  background: color-mix(in srgb, var(--ko) 15%, var(--surface));
+}
+.choice-dim {
+  opacity: 0.55;
+}
+.input-answer {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.input-answer input {
+  font: inherit;
+  font-size: 1.3rem;
+  padding: 10px 14px;
+  min-width: 0;
+  width: min(320px, 100%);
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+.input-answer input:focus {
+  border-color: var(--primary);
+}
+.feedback-box {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border-left: 4px solid;
+  background: var(--surface-2);
+}
+.feedback-ok {
+  border-color: var(--ok);
+}
+.feedback-ko {
+  border-color: var(--ko);
+}
+.feedback-title {
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.feedback-explanation {
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.summary {
+  margin: 16px 0;
+}
+.manual-answers {
+  display: grid;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .choices:not(.choices-short) {
+    grid-template-columns: 1fr;
+  }
+  .question-prompt {
+    min-height: 110px;
+  }
+  .kana-cards {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   }
 }

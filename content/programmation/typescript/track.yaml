@@ -1,0 +1,9 @@
+# Parcours TypeScript. L'identifiant du parcours est son chemin : programmation/typescript
+title: TypeScript
+description: "Du JavaScript avec des types : le langage le plus utilisé pour les applications web professionnelles."
+order: 2
+kind: code
+code:
+  runner: typescript        # voir front/src/runners/registry.ts
+  editorLanguage: typescript
+  fileExtension: ts

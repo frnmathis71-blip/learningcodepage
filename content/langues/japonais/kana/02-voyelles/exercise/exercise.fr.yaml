@@ -1,0 +1,44 @@
+number: 2
+title: "L'ascenseur de l'aéroport"
+type: exercise
+story: |
+  Vous atterrissez à l'aéroport de Narita. Pour rejoindre la gare, il faut
+  prendre l'ascenseur… dont les boutons sont écrits en hiragana. Sur l'un
+  d'eux : <span lang="ja">うえ</span>.
+
+  Pour ne pas finir au sous-sol, entraînez-vous à reconnaître les cinq
+  voyelles, puis lisez vos premiers mots.
+instructions: |
+  Quatre étapes s'enchaînent : reconnaître les caractères, retrouver le bon
+  caractère, taper leur lecture, puis lire des mots. Il faut au moins 80 % de
+  bonnes réponses au total. Les questions changent à chaque tentative.
+steps:
+  - type: qcm
+    title: "Quel est ce caractère ?"
+    generate:
+      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
+      ask: kana
+      count: 10
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate:
+      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
+      ask: romaji
+      count: 5
+  - type: saisie
+    title: "Tapez la lecture"
+    generate:
+      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
+      count: 5
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [ue, ie, ai, ao, aoi, iie]
+    count: 5
+hints:
+  - "あ et お se ressemblent : お a un petit trait isolé en haut à droite."
+  - "Pour taper la lecture d'un mot, tapez chaque syllabe à la suite : いえ → « ie »."
+solutionAfterAttempts: 2
+solutionNotes: |
+  Retenez l'ordre **a, i, u, e, o** : c'est celui de tout le tableau des
+  kanas. Et le bouton <span lang="ja">うえ</span> (*ue*) de l'ascenseur
+  signifie « en haut » : bonne route vers la gare !

@@ -22,7 +22,7 @@
 | Monaco (coloration, autocomplétion, erreurs en direct) + bac à sable | ✅ en ligne |
 | Cours JS 1 à 3, cours TS 1 (+ exercices, tests automatiques du contenu) | ✅ en ligne |
 | Déploiement : `git pull` en SSH, `.htaccess` (HTTPS, réécriture, CSP, cache) | ✅ en ligne |
-| Catégories, moteurs QCM/saisie, données kana, leçon « voyelles » | ⏳ étape 2 (fin du MVP) |
+| Catégories, moteurs QCM/saisie/lecture, données des 46 hiragana, police japonaise, cours kana 1 et 2, Leitner local, page Crédits | ✅ étape 2 |
 | Comptes, MySQL, révision espacée, tableau de bord, admin… | ⏳ étapes 3 et suivantes |
 
 ---
@@ -81,7 +81,7 @@ Deux idées structurent tout le projet :
 | Tracés | **KanjiVG** (licence CC BY-SA 3.0) | Contient les kanas avec l'ordre et le sens des traits. Attribution obligatoire (page Crédits) ; nos fichiers dérivés restent sous la même licence. |
 | Vérification du tracé | Algorithme maison (~200 lignes) | Comparaison trait par trait : ordre, sens (début → fin), position et forme approximatives, après rééchantillonnage. Plus pédagogique et maîtrisé qu'une bibliothèque prévue pour le chinois. |
 | Police japonaise | **Noto Sans JP** (SIL OFL), auto-hébergée via `@fontsource` | Découpée par plages Unicode : le navigateur ne télécharge que les morceaux utiles (kana ≈ quelques dizaines de Ko). Chargée seulement sur les pages de japonais. |
-| Sons | Synthèse vocale du navigateur (`ja-JP`) d'abord, fichiers audio ensuite | Gratuit et immédiat ; mais la voix japonaise n'est pas installée partout (Windows sans pack de langue). Voir la question n°2. |
+| Sons | **Fichiers audio uniquement** (pas de synthèse vocale, décision validée) | Source des enregistrements à choisir à l'étape 5 (enregistrements personnels ou fichiers libres, licence vérifiée un par un). |
 | Révision espacée | **Leitner à 6 boîtes**, par élément | Simple à comprendre et à afficher (« boîte 3/6 »). Intervalles : 0 j, 1 j, 3 j, 7 j, 16 j, 35 j. Erreur → retour en boîte 1 (ou 2 si l'élément était en boîte ≥ 4). Suffisant pour ~200 kanas ; SM-2 reste possible plus tard sans changer la base. |
 | Recherche | **MiniSearch** (MIT), index généré au build | Recherche plein texte côté navigateur, sans serveur. |
 | Back | PHP 8.4 sans framework, PDO, requêtes préparées, Composer | Composer **fonctionne en SSH sur votre serveur** (PHP CLI 8.4 vérifié) : pas besoin d'envoyer `vendor/`. |
@@ -344,8 +344,8 @@ Retour arrière : `git checkout <tag précédent>` sur le serveur.
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1 | Plan v2 (ce document) | ⏳ validation |
-| 2 | MVP : catégories sur l'accueil, réorganisation du contenu, moteurs `qcm` / `saisie` / `lecture`, police japonaise, données kana (voyelles), leçon « voyelles » ; la partie programmation existe déjà | à faire |
+| 1 | Plan v2 (ce document) | ✅ validé |
+| 2 | MVP : catégories sur l'accueil, réorganisation du contenu, moteurs `qcm` / `saisie` / `lecture`, police japonaise, données kana, leçons kana 1–2 | ✅ |
 | 3 | Comptes + MySQL + synchronisation de la progression | |
 | 4 | Révision espacée, flashcards, tableau de bord par catégorie, tableau des kanas coloré, badges | |
 | 5 | Moteurs avancés : tracé, écoute, association, défi, saisie en kana | |

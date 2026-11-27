@@ -35,7 +35,9 @@ export function Layout() {
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="site-footer">{t('footer.text')}</footer>
+      <footer className="site-footer">
+        {t('footer.text')} · <Link to="/credits">{t('footer.credits')}</Link>
+      </footer>
     </>
   );
 }

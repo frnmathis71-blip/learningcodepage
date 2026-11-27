@@ -1,0 +1,434 @@
+# Hiragana de base (gojūon). Un caractère = un élément de données.
+# Les exercices sont GÉNÉRÉS à partir de ces données (QCM, saisie…).
+#   id         identifiant stable (utilisé par la progression et la révision)
+#   romaji     lecture affichée (romanisation Hepburn)
+#   accept     variantes acceptées à la saisie (si différentes du romaji)
+#   similar    caractères qui se ressemblent : mauvaises réponses du QCM, paires pièges
+#   strokes    nombre de traits (le tracé détaillé arrivera à l'étape 5, avec KanjiVG)
+#   mnemonic   moyen mnémotechnique (écrit pour ce site)
+kana:
+  - id: ja.h.a
+    char: あ
+    script: hiragana
+    romaji: a
+    row: vowels
+    kind: base
+    order: 1
+    strokes: 3
+    similar: [ja.h.o, ja.h.me, ja.h.nu]
+    mnemonic: "Une croix plantée dans une grande boucle : un Acrobate qui fait la roue autour d'un poteau. « A ! »"
+  - id: ja.h.i
+    char: い
+    script: hiragana
+    romaji: i
+    row: vowels
+    kind: base
+    order: 2
+    strokes: 2
+    similar: [ja.h.ri, ja.h.ko]
+    mnemonic: "Deux petits traits côte à côte, comme les deux « i » de « ski »."
+  - id: ja.h.u
+    char: う
+    script: hiragana
+    romaji: u
+    row: vowels
+    kind: base
+    order: 3
+    strokes: 2
+    similar: [ja.h.ra, ja.h.tsu]
+    mnemonic: "Un petit trait au-dessus d'une courbe : quelqu'un se cogne la tête sous une étagère et crie « Ouh ! » (le u japonais se prononce « ou »)."
+  - id: ja.h.e
+    char: え
+    script: hiragana
+    romaji: e
+    row: vowels
+    kind: base
+    order: 4
+    strokes: 2
+    similar: [ja.h.n, ja.h.so]
+    mnemonic: "Un serveur qui titube en zigzag avec un plateau sur la tête : « Eh ! Attention ! »"
+  - id: ja.h.o
+    char: お
+    script: hiragana
+    romaji: o
+    row: vowels
+    kind: base
+    order: 5
+    strokes: 3
+    similar: [ja.h.a, ja.h.su, ja.h.mu]
+    mnemonic: "Comme あ, mais un petit trait s'envole en haut à droite : « Oh ! » s'exclame-t-on en le voyant partir."
+  - id: ja.h.ka
+    char: か
+    script: hiragana
+    romaji: ka
+    row: k
+    kind: base
+    order: 6
+    strokes: 3
+    similar: [ja.h.ya, ja.h.ki]
+  - id: ja.h.ki
+    char: き
+    script: hiragana
+    romaji: ki
+    row: k
+    kind: base
+    order: 7
+    strokes: 4
+    similar: [ja.h.sa, ja.h.chi, ja.h.ma]
+  - id: ja.h.ku
+    char: く
+    script: hiragana
+    romaji: ku
+    row: k
+    kind: base
+    order: 8
+    strokes: 1
+    similar: [ja.h.he]
+  - id: ja.h.ke
+    char: け
+    script: hiragana
+    romaji: ke
+    row: k
+    kind: base
+    order: 9
+    strokes: 3
+    similar: [ja.h.ha, ja.h.ho, ja.h.ni]
+  - id: ja.h.ko
+    char: こ
+    script: hiragana
+    romaji: ko
+    row: k
+    kind: base
+    order: 10
+    strokes: 2
+    similar: [ja.h.i, ja.h.ni]
+  - id: ja.h.sa
+    char: さ
+    script: hiragana
+    romaji: sa
+    row: s
+    kind: base
+    order: 11
+    strokes: 3
+    similar: [ja.h.ki, ja.h.chi]
+  - id: ja.h.shi
+    char: し
+    script: hiragana
+    romaji: shi
+    accept: [shi, si]
+    row: s
+    kind: base
+    order: 12
+    strokes: 1
+    similar: [ja.h.tsu, ja.h.mo]
+  - id: ja.h.su
+    char: す
+    script: hiragana
+    romaji: su
+    row: s
+    kind: base
+    order: 13
+    strokes: 2
+    similar: [ja.h.mu, ja.h.o]
+  - id: ja.h.se
+    char: せ
+    script: hiragana
+    romaji: se
+    row: s
+    kind: base
+    order: 14
+    strokes: 3
+    similar: [ja.h.ya, ja.h.sa]
+  - id: ja.h.so
+    char: そ
+    script: hiragana
+    romaji: so
+    row: s
+    kind: base
+    order: 15
+    strokes: 1
+    similar: [ja.h.ro, ja.h.n]
+  - id: ja.h.ta
+    char: た
+    script: hiragana
+    romaji: ta
+    row: t
+    kind: base
+    order: 16
+    strokes: 4
+    similar: [ja.h.na, ja.h.ni]
+  - id: ja.h.chi
+    char: ち
+    script: hiragana
+    romaji: chi
+    accept: [chi, ti]
+    row: t
+    kind: base
+    order: 17
+    strokes: 2
+    similar: [ja.h.sa, ja.h.ra]
+  - id: ja.h.tsu
+    char: つ
+    script: hiragana
+    romaji: tsu
+    accept: [tsu, tu]
+    row: t
+    kind: base
+    order: 18
+    strokes: 1
+    similar: [ja.h.shi, ja.h.u]
+  - id: ja.h.te
+    char: て
+    script: hiragana
+    romaji: te
+    row: t
+    kind: base
+    order: 19
+    strokes: 1
+    similar: [ja.h.so]
+  - id: ja.h.to
+    char: と
+    script: hiragana
+    romaji: to
+    row: t
+    kind: base
+    order: 20
+    strokes: 2
+    similar: [ja.h.ko]
+  - id: ja.h.na
+    char: な
+    script: hiragana
+    romaji: na
+    row: n
+    kind: base
+    order: 21
+    strokes: 4
+    similar: [ja.h.ta, ja.h.ha]
+  - id: ja.h.ni
+    char: に
+    script: hiragana
+    romaji: ni
+    row: n
+    kind: base
+    order: 22
+    strokes: 3
+    similar: [ja.h.ko, ja.h.ke, ja.h.ta]
+  - id: ja.h.nu
+    char: ぬ
+    script: hiragana
+    romaji: nu
+    row: n
+    kind: base
+    order: 23
+    strokes: 2
+    similar: [ja.h.me, ja.h.ne, ja.h.a]
+  - id: ja.h.ne
+    char: ね
+    script: hiragana
+    romaji: ne
+    row: n
+    kind: base
+    order: 24
+    strokes: 2
+    similar: [ja.h.re, ja.h.wa, ja.h.nu]
+  - id: ja.h.no
+    char: の
+    script: hiragana
+    romaji: no
+    row: n
+    kind: base
+    order: 25
+    strokes: 1
+    similar: [ja.h.me]
+  - id: ja.h.ha
+    char: は
+    script: hiragana
+    romaji: ha
+    row: h
+    kind: base
+    order: 26
+    strokes: 3
+    similar: [ja.h.ho, ja.h.ke, ja.h.na]
+  - id: ja.h.hi
+    char: ひ
+    script: hiragana
+    romaji: hi
+    row: h
+    kind: base
+    order: 27
+    strokes: 1
+    similar: [ja.h.shi]
+  - id: ja.h.fu
+    char: ふ
+    script: hiragana
+    romaji: fu
+    accept: [fu, hu]
+    row: h
+    kind: base
+    order: 28
+    strokes: 4
+    similar: [ja.h.e]
+  - id: ja.h.he
+    char: へ
+    script: hiragana
+    romaji: he
+    row: h
+    kind: base
+    order: 29
+    strokes: 1
+    similar: [ja.h.ku]
+  - id: ja.h.ho
+    char: ほ
+    script: hiragana
+    romaji: ho
+    row: h
+    kind: base
+    order: 30
+    strokes: 4
+    similar: [ja.h.ha, ja.h.ma, ja.h.ke]
+  - id: ja.h.ma
+    char: ま
+    script: hiragana
+    romaji: ma
+    row: m
+    kind: base
+    order: 31
+    strokes: 3
+    similar: [ja.h.ho, ja.h.mo, ja.h.yo]
+  - id: ja.h.mi
+    char: み
+    script: hiragana
+    romaji: mi
+    row: m
+    kind: base
+    order: 32
+    strokes: 2
+    similar: [ja.h.no]
+  - id: ja.h.mu
+    char: む
+    script: hiragana
+    romaji: mu
+    row: m
+    kind: base
+    order: 33
+    strokes: 3
+    similar: [ja.h.su, ja.h.o]
+  - id: ja.h.me
+    char: め
+    script: hiragana
+    romaji: me
+    row: m
+    kind: base
+    order: 34
+    strokes: 2
+    similar: [ja.h.nu, ja.h.a, ja.h.no]
+  - id: ja.h.mo
+    char: も
+    script: hiragana
+    romaji: mo
+    row: m
+    kind: base
+    order: 35
+    strokes: 3
+    similar: [ja.h.shi, ja.h.ma]
+  - id: ja.h.ya
+    char: や
+    script: hiragana
+    romaji: ya
+    row: y
+    kind: base
+    order: 36
+    strokes: 3
+    similar: [ja.h.se, ja.h.ka]
+  - id: ja.h.yu
+    char: ゆ
+    script: hiragana
+    romaji: yu
+    row: y
+    kind: base
+    order: 37
+    strokes: 2
+    similar: [ja.h.yo]
+  - id: ja.h.yo
+    char: よ
+    script: hiragana
+    romaji: yo
+    row: y
+    kind: base
+    order: 38
+    strokes: 2
+    similar: [ja.h.ma, ja.h.yu]
+  - id: ja.h.ra
+    char: ら
+    script: hiragana
+    romaji: ra
+    row: r
+    kind: base
+    order: 39
+    strokes: 2
+    similar: [ja.h.u, ja.h.chi, ja.h.ru]
+  - id: ja.h.ri
+    char: り
+    script: hiragana
+    romaji: ri
+    row: r
+    kind: base
+    order: 40
+    strokes: 2
+    similar: [ja.h.i]
+  - id: ja.h.ru
+    char: る
+    script: hiragana
+    romaji: ru
+    row: r
+    kind: base
+    order: 41
+    strokes: 1
+    similar: [ja.h.ro, ja.h.ra]
+  - id: ja.h.re
+    char: れ
+    script: hiragana
+    romaji: re
+    row: r
+    kind: base
+    order: 42
+    strokes: 2
+    similar: [ja.h.ne, ja.h.wa]
+  - id: ja.h.ro
+    char: ろ
+    script: hiragana
+    romaji: ro
+    row: r
+    kind: base
+    order: 43
+    strokes: 1
+    similar: [ja.h.ru, ja.h.so]
+  - id: ja.h.wa
+    char: わ
+    script: hiragana
+    romaji: wa
+    row: w
+    kind: base
+    order: 44
+    strokes: 2
+    similar: [ja.h.ne, ja.h.re]
+  - id: ja.h.wo
+    char: を
+    script: hiragana
+    romaji: wo
+    accept: [wo, o]
+    row: w
+    kind: base
+    order: 45
+    strokes: 3
+    similar: [ja.h.o]
+  - id: ja.h.n
+    char: ん
+    script: hiragana
+    romaji: n
+    accept: [n, nn]
+    row: n-final
+    kind: base
+    order: 46
+    strokes: 1
+    similar: [ja.h.so, ja.h.e]

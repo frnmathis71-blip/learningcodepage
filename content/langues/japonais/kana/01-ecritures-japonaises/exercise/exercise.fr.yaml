@@ -1,0 +1,50 @@
+number: 1
+title: "Le carnet de voyage"
+type: exercise
+story: |
+  Vous préparez un **voyage au Japon** : ce sera le fil rouge de tout le
+  parcours. À chaque leçon, vous apprendrez à lire quelque chose de concret
+  (panneau de gare, menu, étiquette au konbini…).
+
+  Avant de partir, vous ouvrez un carnet de voyage plein d'écritures
+  inconnues. Première mission : savoir **à quoi sert chaque écriture**.
+instructions: |
+  Répondez aux questions. Il faut au moins 80 % de bonnes réponses.
+steps:
+  - type: qcm
+    title: "Quelle écriture pour quel usage ?"
+    questions:
+      - prompt: "Combien de syllabaires (écritures où chaque caractère est une syllabe) le japonais utilise-t-il ?"
+        choices: ["Deux : les hiragana et les katakana", "Un seul : les kanjis", "Trois : hiragana, katakana et romaji", "Aucun, c'est un alphabet"]
+        answer: 0
+        explanation: "Hiragana et katakana sont deux syllabaires qui notent les mêmes sons. Les kanjis, eux, portent un sens."
+      - prompt: "Sur un menu, « café » s'écrit コーヒー (kōhī). Quelle écriture est utilisée ?"
+        choices: ["Katakana", "Hiragana", "Kanji", "Romaji"]
+        answer: 0
+        explanation: "Les mots venus de l'étranger (ici l'anglais coffee) s'écrivent en katakana."
+      - prompt: "Quelle écriture sert aux terminaisons grammaticales et aux petits mots de liaison ?"
+        choices: ["Hiragana", "Katakana", "Kanji", "Romaji"]
+        answer: 0
+      - prompt: "Que sont les kanjis ?"
+        choices: ["Des caractères d'origine chinoise qui portent un sens", "Des lettres de l'alphabet latin", "Des syllabes pour les mots étrangers", "Des signes de ponctuation"]
+        answer: 0
+        explanation: "Un kanji comme 山 (yama) signifie « montagne » : il porte un sens, pas seulement un son."
+      - prompt: "Dans quelle écriture écrira-t-on votre prénom (un prénom français) ?"
+        choices: ["Katakana", "Hiragana", "Kanji", "On ne peut pas l'écrire en japonais"]
+        answer: 0
+        explanation: "Les noms étrangers s'écrivent en katakana. Vous apprendrez à écrire le vôtre dans la leçon 16."
+      - prompt: "Comment se prononce le « u » en romaji (par exemple dans sushi) ?"
+        choices: ["« ou », comme dans loup", "« u », comme dans lune", "« eu », comme dans feu", "Il ne se prononce jamais"]
+        answer: 0
+      - prompt: "Comment se prononce « sake » (l'alcool de riz) ?"
+        choices: ["« saké »", "« sak »", "« saque »", "« sakeu »"]
+        answer: 0
+        explanation: "Le e du romaji se prononce toujours « é »."
+      - prompt: "Combien y a-t-il de hiragana de base ?"
+        choices: ["46", "26", "5", "2 000"]
+        answer: 0
+        explanation: "46 hiragana de base, et 46 katakana pour les mêmes sons. Les ~2 000 caractères, ce sont les kanjis usuels."
+hints:
+  - "Mot étranger ou nom étranger → katakana. Grammaire et mots japonais simples → hiragana."
+  - "Le romaji se prononce presque comme du français, sauf u = « ou » et e = « é »."
+solutionAfterAttempts: 1

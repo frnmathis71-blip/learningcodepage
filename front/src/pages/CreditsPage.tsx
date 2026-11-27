@@ -1,0 +1,42 @@
+/** Crédits et licences des bibliothèques, polices et données utilisées. */
+const CREDITS: { name: string; use: string; license: string; url: string }[] = [
+  { name: 'Noto Sans JP', use: 'Police des caractères japonais (fichiers découpés issus de @fontsource/noto-sans-jp)', license: 'SIL Open Font License 1.1', url: '/fonts/noto-sans-jp/OFL.txt' },
+  { name: 'Monaco Editor', use: "Éditeur de code (le moteur de VS Code)", license: 'MIT', url: 'https://github.com/microsoft/monaco-editor' },
+  { name: 'TypeScript', use: 'Compilateur exécuté dans le navigateur', license: 'Apache 2.0', url: 'https://github.com/microsoft/TypeScript' },
+  { name: 'React, React Router', use: 'Interface du site', license: 'MIT', url: 'https://react.dev' },
+  { name: 'marked', use: 'Conversion des cours Markdown en HTML (au build)', license: 'MIT', url: 'https://github.com/markedjs/marked' },
+  { name: 'highlight.js', use: 'Coloration du code dans les cours (au build)', license: 'BSD 3-Clause', url: 'https://highlightjs.org' },
+];
+
+export function CreditsPage() {
+  return (
+    <div className="page page-narrow prose">
+      <h1>Crédits et licences</h1>
+      <p>Ce site s'appuie sur ces logiciels et ressources libres. Merci à leurs auteurs.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Ressource</th>
+            <th>Utilisation</th>
+            <th>Licence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CREDITS.map((c) => (
+            <tr key={c.name}>
+              <td>
+                <a href={c.url}>{c.name}</a>
+              </td>
+              <td>{c.use}</td>
+              <td>{c.license}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Les cours, exercices et moyens mnémotechniques sont écrits pour ce site. Les tracés des caractères (KanjiVG, licence CC BY-SA 3.0)
+        seront ajoutés à l'étape 5, avec leur attribution.
+      </p>
+    </div>
+  );
+}

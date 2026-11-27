@@ -1,0 +1,48 @@
+number: 2
+title: "Priorités et urgences"
+type: exercise
+story: |
+  TaskFlow grandit : chaque tâche a maintenant une **priorité** (1 = haute,
+  2 = moyenne, 3 = basse). L'écran principal doit afficher un libellé
+  lisible, signaler les tâches **urgentes**, et ne jamais afficher un titre
+  vide.
+
+  Un collègue a commencé les trois fonctions… avec quelques erreurs classiques.
+instructions: |
+  Complétez et corrigez les trois fonctions :
+
+  1. `priorityLabel(priority)` renvoie `"haute"` pour `1`, `"moyenne"` pour
+     `2`, `"basse"` pour `3`, et `"inconnue"` pour toute autre valeur — y
+     compris le **texte** `"1"` (une priorité doit être un nombre).
+  2. `isUrgent(priority, isDone)` renvoie `true` seulement si la priorité vaut
+     `1` **et** que la tâche n'est **pas** terminée.
+  3. `displayTitle(title)` renvoie le titre, ou `"(sans titre)"` si le titre
+     est vide (`""`) ou absent (`undefined`).
+steps:
+  # Une seule étape : écrire du code, validé par ces règles.
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `"1" == 1` est vrai à cause de la conversion. Utilisez `===`, et pensez au
+    cas `3` et au cas « sinon » (`else` ou `default`).
+  - |
+    « urgente » = priorité 1 **ET** pas terminée : c'est `&&`, et « pas
+    terminée » s'écrit `!isDone`.
+  - |
+    `""` et `undefined` sont tous les deux *falsy* : `title || "(sans titre)"`
+    règle les deux cas d'un coup.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Avec `==`, `priorityLabel("1")` renvoyait `"haute"` : la donnée était
+    invalide mais acceptée en silence. `===` refuse la conversion.
+  - Sans `else` final, la fonction ne renvoyait rien pour `4` : le résultat
+    était `undefined`. Une fonction doit renvoyer une valeur **dans tous les cas**.
+  - `isUrgent` utilisait `||` (OU) au lieu de `&&` (ET) : toute tâche non
+    terminée devenait urgente.
+  - `title || "(sans titre)"` : si `title` est *falsy* (`""`, `undefined`),
+    on prend la valeur de droite. Ici, `??` ne suffirait pas : il laisserait
+    passer `""`.

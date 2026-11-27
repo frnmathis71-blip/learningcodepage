@@ -1,9 +1,12 @@
 /**
  * Lecture du dossier /content (exécuté dans Node, au build ou par les tests).
  *
- * Pour chaque langage : content/<langage>/language.yaml
- * Pour chaque leçon   : content/<langage>/<NN-slug>/lesson.fr.md
- *                       content/<langage>/<NN-slug>/exercise/{exercise.fr.yaml, starter, solution, tests}.<ts|js>
+ *   content/<catégorie>/category.yaml
+ *   content/<catégorie>/…/<parcours>/track.yaml        (un parcours peut être imbriqué :
+ *                                                        langues/japonais/kana)
+ *   content/<catégorie>/…/<parcours>/<NN-leçon>/lesson.fr.md
+ *   content/<catégorie>/…/<parcours>/<NN-leçon>/exercise/exercise.fr.yaml
+ *                                                       (+ starter/solution/tests.<ts|js> pour le code)
  *
  * Le Markdown est converti en HTML ICI, à la compilation : le navigateur ne
  * télécharge aucune bibliothèque Markdown, et le HTML provient uniquement de
@@ -21,12 +24,19 @@ import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import {
+  categorySchema,
   exerciseFileSchema,
-  languageSchema,
+  kanaFileSchema,
   lessonFrontMatterSchema,
+  trackSchema,
+  wordsFileSchema,
+  type CategoryMeta,
   type ExerciseFile,
-  type LanguageMeta,
+  type Kana,
   type LessonFrontMatter,
+  type StepFile,
+  type TrackFile,
+  type Word,
 } from './content-schema.ts';
 
 hljs.registerLanguage('typescript', typescript);
@@ -39,21 +49,40 @@ hljs.registerLanguage('php', php);
 
 // ─── Types produits (utilisés aussi par le front, en import de type) ─────────
 
+export type { Kana, StepFile } from './content-schema.ts';
+
+/** Un mot, avec la liste des caractères qu'il utilise (calculée). */
+export interface WordData extends Word {
+  chars: string[];
+}
+
 export interface LessonSummary extends LessonFrontMatter {
-  language: string;
+  /** Identifiant du parcours = son chemin, ex. "programmation/typescript". */
+  track: string;
   slug: string;
   hasExercise: boolean;
   exerciseTitle?: string;
   exerciseType?: ExerciseFile['type'];
+  /** Types d'étapes de l'exercice (code, qcm, saisie…). */
+  stepTypes: StepFile['type'][];
 }
 
-export interface ExerciseData extends Omit<ExerciseFile, 'story' | 'instructions' | 'solutionNotes'> {
+export interface ExerciseData {
+  number: number;
+  title: string;
+  type: ExerciseFile['type'];
   storyHtml: string;
   instructionsHtml: string;
   solutionNotesHtml: string;
-  starter: string;
-  solution: string;
-  tests: string;
+  /** Indices, déjà convertis en HTML. */
+  hints: string[];
+  solutionAfterAttempts: number;
+  passScore: number;
+  steps: StepFile[];
+  /** Fichiers de l'étape « code » (programmation). */
+  code: { starter: string; solution: string; tests: string } | null;
+  /** Données de langue embarquées (pour générer les questions dans le navigateur). */
+  data: { kana: Kana[]; words: WordData[]; reviewItems: string[] } | null;
 }
 
 export interface LessonData {
@@ -62,9 +91,20 @@ export interface LessonData {
   exercise: ExerciseData | null;
 }
 
-export interface LanguageData {
-  meta: LanguageMeta;
+export type TrackMeta = TrackFile & {
+  id: string;
+  category: string;
+};
+
+export interface TrackData {
+  meta: TrackMeta;
   lessons: LessonSummary[];
+}
+
+export interface CategoryData {
+  id: string;
+  meta: CategoryMeta;
+  tracks: TrackData[];
 }
 
 // ─── Markdown → HTML ─────────────────────────────────────────────────────────
@@ -144,81 +184,238 @@ function parseWith<T extends z.ZodType>(schema: T, data: unknown, file: string):
 }
 
 const read = (file: string): string => fs.readFileSync(file, 'utf8');
+const readYaml = (file: string): unknown => parseYaml(read(file));
 const LESSON_DIR = /^\d{2,3}-[a-z0-9-]+$/;
 
-export function listLanguages(contentDir: string): string[] {
+// ─── Données de langue (kana.yaml, mots.yaml) ────────────────────────────────
+
+export interface LangueData {
+  kana: Kana[];
+  kanaById: Map<string, Kana>;
+  kanaByChar: Map<string, Kana>;
+  words: WordData[];
+  wordsById: Map<string, WordData>;
+}
+
+const dataCache = new Map<string, LangueData>();
+
+/** Lit et vérifie les données d'un dossier data/ (mis en cache). */
+export function loadLangueData(dataDir: string): LangueData {
+  const cached = dataCache.get(dataDir);
+  if (cached) return cached;
+  const kanaFile = path.join(dataDir, 'kana.yaml');
+  const wordsFile = path.join(dataDir, 'mots.yaml');
+  const kana = parseWith(kanaFileSchema, readYaml(kanaFile), kanaFile).kana;
+  const kanaById = new Map(kana.map((k) => [k.id, k]));
+  const kanaByChar = new Map(kana.map((k) => [k.char, k]));
+  for (const k of kana) {
+    for (const s of k.similar) if (!kanaById.has(s)) throw new Error(`${kanaFile} : ${k.id} cite un caractère inconnu dans similar : ${s}`);
+  }
+  const rawWords = fs.existsSync(wordsFile) ? parseWith(wordsFileSchema, readYaml(wordsFile), wordsFile).words : [];
+  const words: WordData[] = rawWords.map((w) => {
+    const chars = [...w.kana].map((ch) => {
+      const k = kanaByChar.get(ch);
+      if (!k) throw new Error(`${wordsFile} : le mot « ${w.kana} » utilise un caractère absent de kana.yaml : ${ch}`);
+      return k.id;
+    });
+    return { ...w, chars };
+  });
+  const result = { kana, kanaById, kanaByChar, words, wordsById: new Map(words.map((w) => [w.id, w])) };
+  dataCache.set(dataDir, result);
+  return result;
+}
+
+/** Directives propres aux cours de langue, remplacées par du HTML avant le Markdown :
+ *    ::kana ja.h.a ja.h.i      → fiches des caractères (grand caractère, romaji, traits, astuce)
+ *    ::mots ai ie ue           → tableau de mots (mot, lecture, sens) */
+function applyDirectives(md: string, data: LangueData | null, file: string): string {
+  return md.replace(/^::(kana|mots)\s+(.+)$/gm, (_m, kind: string, args: string) => {
+    if (!data) throw new Error(`${file} : la directive ::${kind} n'existe que dans un parcours de langue`);
+    const ids = args.trim().split(/\s+/);
+    if (kind === 'kana') {
+      const cards = ids.map((id) => {
+        const k = data.kanaById.get(id);
+        if (!k) throw new Error(`${file} : ::kana cite un caractère inconnu : ${id}`);
+        return (
+          `<figure class="kana-card"><div class="kana-char" lang="ja">${k.char}</div>` +
+          `<figcaption><span class="romaji">${escapeHtml(k.romaji)}</span>` +
+          `<span class="kana-strokes">${k.strokes} trait${k.strokes > 1 ? 's' : ''}</span></figcaption>` +
+          (k.mnemonic ? `<p class="kana-mnemonic">${escapeHtml(k.mnemonic)}</p>` : '') +
+          `</figure>`
+        );
+      });
+      return `\n<div class="kana-cards">${cards.join('')}</div>\n`;
+    }
+    const rows = ids.map((id) => {
+      const w = data.wordsById.get(id);
+      if (!w) throw new Error(`${file} : ::mots cite un mot inconnu : ${id}`);
+      return `<tr><td class="word-kana" lang="ja">${w.kana}</td><td class="romaji">${escapeHtml(w.romaji)}</td><td>${escapeHtml(w.meaning)}</td></tr>`;
+    });
+    return `\n<table class="word-table"><thead><tr><th>Mot</th><th>Lecture</th><th>Sens</th></tr></thead><tbody>${rows.join('')}</tbody></table>\n`;
+  });
+}
+
+// ─── Catégories et parcours ──────────────────────────────────────────────────
+
+const toPosix = (p: string): string => p.split(path.sep).join('/');
+
+/** Trouve tous les parcours (dossiers contenant un track.yaml), à n'importe quelle profondeur. */
+function findTracks(dir: string, root: string): string[] {
+  const found: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === 'data' || LESSON_DIR.test(entry.name)) continue;
+    const sub = path.join(dir, entry.name);
+    if (fs.existsSync(path.join(sub, 'track.yaml'))) found.push(toPosix(path.relative(root, sub)));
+    found.push(...findTracks(sub, root));
+  }
+  return found;
+}
+
+function readTrackMeta(contentDir: string, trackId: string): TrackMeta {
+  const file = path.join(contentDir, trackId, 'track.yaml');
+  const meta = parseWith(trackSchema, readYaml(file), file);
+  return { ...meta, id: trackId, category: trackId.split('/')[0]! };
+}
+
+function trackDataDir(contentDir: string, meta: TrackMeta): string | null {
+  return meta.kind === 'langue' ? path.resolve(contentDir, meta.id, meta.langue.data) : null;
+}
+
+function lessonSlugs(contentDir: string, trackId: string): string[] {
   return fs
-    .readdirSync(contentDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(contentDir, d.name, 'language.yaml')))
-    .map((d) => d.name);
+    .readdirSync(path.join(contentDir, trackId), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && LESSON_DIR.test(d.name))
+    .map((d) => d.name)
+    .sort();
 }
 
-function readLanguageMeta(contentDir: string, language: string): LanguageMeta {
-  const langFile = path.join(contentDir, language, 'language.yaml');
-  return parseWith(languageSchema, parseYaml(read(langFile)), langFile);
+/** Éléments introduits par les leçons AVANT `slug` (pour les questions de révision). */
+function previousItems(contentDir: string, trackId: string, slug: string): string[] {
+  const items: string[] = [];
+  for (const s of lessonSlugs(contentDir, trackId)) {
+    if (s >= slug) break;
+    const file = path.join(contentDir, trackId, s, 'lesson.fr.md');
+    const fm = parseWith(lessonFrontMatterSchema, splitFrontMatter(read(file), file).data, file);
+    items.push(...fm.items);
+  }
+  return items;
 }
 
-export function loadLesson(contentDir: string, language: string, slug: string): LessonData {
-  const ext = readLanguageMeta(contentDir, language).fileExtension;
-  const dir = path.join(contentDir, language, slug);
+export function loadLesson(contentDir: string, trackId: string, slug: string): LessonData {
+  const meta = readTrackMeta(contentDir, trackId);
+  const dataDir = trackDataDir(contentDir, meta);
+  const data = dataDir ? loadLangueData(dataDir) : null;
+  const dir = path.join(contentDir, trackId, slug);
   const lessonFile = path.join(dir, 'lesson.fr.md');
-  const { data, body } = splitFrontMatter(read(lessonFile), lessonFile);
-  const fm = parseWith(lessonFrontMatterSchema, data, lessonFile);
+  const { data: fmRaw, body } = splitFrontMatter(read(lessonFile), lessonFile);
+  const fm = parseWith(lessonFrontMatterSchema, fmRaw, lessonFile);
+  for (const id of fm.items) {
+    if (!data?.kanaById.has(id)) throw new Error(`${lessonFile} : « items » cite un élément inconnu : ${id}`);
+  }
 
   let exercise: ExerciseData | null = null;
   const exDir = path.join(dir, 'exercise');
   const exFile = path.join(exDir, 'exercise.fr.yaml');
   if (fs.existsSync(exFile)) {
-    const ex = parseWith(exerciseFileSchema, parseYaml(read(exFile)), exFile);
-    const opt = (name: string): string => (fs.existsSync(path.join(exDir, name)) ? read(path.join(exDir, name)) : '');
-    const { story, instructions, solutionNotes, ...rest } = ex;
+    const ex = parseWith(exerciseFileSchema, readYaml(exFile), exFile);
+    checkSteps(ex.steps, meta, data, exFile);
+    let code: ExerciseData['code'] = null;
+    if (ex.steps.some((s) => s.type === 'code')) {
+      if (meta.kind !== 'code') throw new Error(`${exFile} : une étape « code » n'est possible que dans un parcours de programmation`);
+      const ext = meta.code.fileExtension;
+      const opt = (name: string): string => (fs.existsSync(path.join(exDir, name)) ? read(path.join(exDir, name)) : '');
+      code = {
+        starter: read(path.join(exDir, `starter.${ext}`)),
+        solution: read(path.join(exDir, `solution.${ext}`)),
+        tests: opt(`tests.${ext}`),
+      };
+    }
     exercise = {
-      ...rest,
+      number: ex.number,
+      title: ex.title,
+      type: ex.type,
       // Les indices sont de courts textes Markdown (souvent avec du `code`).
       hints: ex.hints.map((h) => renderMarkdown(h)),
-      storyHtml: renderMarkdown(story),
-      instructionsHtml: renderMarkdown(instructions),
-      solutionNotesHtml: renderMarkdown(solutionNotes),
-      starter: read(path.join(exDir, `starter.${ext}`)),
-      solution: read(path.join(exDir, `solution.${ext}`)),
-      tests: opt(`tests.${ext}`),
+      storyHtml: renderMarkdown(ex.story),
+      instructionsHtml: renderMarkdown(ex.instructions),
+      solutionNotesHtml: renderMarkdown(ex.solutionNotes),
+      solutionAfterAttempts: ex.solutionAfterAttempts,
+      passScore: ex.passScore,
+      steps: ex.steps,
+      code,
+      // Toutes les données du module (quelques Ko) : le générateur de questions
+      // a besoin des caractères « ressemblants » et des leçons précédentes.
+      data: data ? { kana: data.kana, words: data.words, reviewItems: previousItems(contentDir, trackId, slug) } : null,
     };
   }
 
   return {
     summary: {
       ...fm,
-      language,
+      track: trackId,
       slug,
       hasExercise: exercise !== null,
+      stepTypes: exercise ? exercise.steps.map((s) => s.type) : [],
       ...(exercise ? { exerciseTitle: exercise.title, exerciseType: exercise.type } : {}),
     },
-    html: renderMarkdown(body),
+    html: renderMarkdown(applyDirectives(body, data, lessonFile)),
     exercise,
   };
 }
 
-export function loadLanguage(contentDir: string, language: string): LanguageData {
-  const meta = readLanguageMeta(contentDir, language);
-  const slugs = fs
-    .readdirSync(path.join(contentDir, language), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && LESSON_DIR.test(d.name))
-    .map((d) => d.name)
-    .sort();
-  const lessons = slugs.map((slug) => loadLesson(contentDir, language, slug).summary);
+/** Vérifie que les étapes ne citent que des éléments et des mots existants. */
+function checkSteps(steps: StepFile[], meta: TrackMeta, data: LangueData | null, file: string): void {
+  steps.forEach((step, i) => {
+    const where = `${file} : étape ${i + 1} (${step.type})`;
+    if (step.type === 'qcm' || step.type === 'saisie') {
+      if (!step.questions && !step.generate) throw new Error(`${where} : il faut « questions » ou « generate »`);
+      if (step.generate) {
+        if (!data) throw new Error(`${where} : « generate » n'existe que dans un parcours de langue`);
+        for (const id of step.generate.items) if (!data.kanaById.has(id)) throw new Error(`${where} : élément inconnu : ${id}`);
+      }
+      if (step.type === 'qcm') {
+        step.questions?.forEach((q, j) => {
+          if (q.answer >= q.choices.length) throw new Error(`${where}, question ${j + 1} : « answer » dépasse le nombre de choix`);
+        });
+      }
+    }
+    if (step.type === 'lecture') {
+      if (!data) throw new Error(`${where} : « lecture » n'existe que dans un parcours de langue`);
+      for (const id of step.words) if (!data.wordsById.has(id)) throw new Error(`${where} : mot inconnu : ${id}`);
+    }
+    if (step.type === 'code' && meta.kind !== 'code') throw new Error(`${where} : étape « code » hors programmation`);
+  });
+}
 
-  // Vérifications de cohérence entre leçons.
+export function loadTrack(contentDir: string, trackId: string): TrackData {
+  const meta = readTrackMeta(contentDir, trackId);
+  const slugs = lessonSlugs(contentDir, trackId);
+  const lessons = slugs.map((slug) => loadLesson(contentDir, trackId, slug).summary);
   const known = new Set(slugs);
   for (const l of lessons) {
     for (const req of l.requires) {
-      if (!known.has(req)) throw new Error(`${language}/${l.slug} : « requires » cite une leçon inconnue : ${req}`);
+      if (!known.has(req)) throw new Error(`${trackId}/${l.slug} : « requires » cite une leçon inconnue : ${req}`);
     }
   }
   return { meta, lessons };
 }
 
-export function loadAllContent(contentDir: string): LanguageData[] {
-  return listLanguages(contentDir)
-    .map((l) => loadLanguage(contentDir, l))
+export function loadAllContent(contentDir: string): CategoryData[] {
+  return fs
+    .readdirSync(contentDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && fs.existsSync(path.join(contentDir, d.name, 'category.yaml')))
+    .map((d): CategoryData => {
+      const file = path.join(contentDir, d.name, 'category.yaml');
+      const meta = parseWith(categorySchema, readYaml(file), file);
+      const tracks = findTracks(path.join(contentDir, d.name), contentDir)
+        .map((id) => loadTrack(contentDir, id))
+        .sort((a, b) => a.meta.order - b.meta.order);
+      return { id: d.name, meta, tracks };
+    })
     .sort((a, b) => a.meta.order - b.meta.order);
+}
+
+/** Tous les parcours, toutes catégories confondues. */
+export function allTracks(categories: CategoryData[]): TrackData[] {
+  return categories.flatMap((c) => c.tracks);
 }

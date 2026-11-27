@@ -1,0 +1,10 @@
+# Module « kana » du japonais. Les données (caractères, mots) sont partagées
+# par tous les modules japonais (kana, et plus tard kanji, vocabulaire…).
+title: "Japonais : hiragana et katakana"
+description: "Lire et écrire les deux syllabaires japonais, en préparant un voyage au Japon."
+order: 1
+kind: langue
+langue:
+  data: ../data             # dossier des données, relatif à ce fichier
+  font: japanese            # police à charger sur les pages de ce parcours
+  lang: ja                  # attribut lang HTML (lecteurs d'écran, rendu des caractères)

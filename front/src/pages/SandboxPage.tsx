@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { LazyCodeEditor } from '../components/LazyCodeEditor';
 import { ConsoleOutput, DiagnosticsList } from '../components/OutputPanel';
 import { t } from '../i18n';
-import { getLanguages } from '../lib/content';
+import { getCodeTracks } from '../lib/content';
 import { prefsStore } from '../lib/storage';
 import { useAutosave } from '../lib/useAutosave';
 import type { CompileResult, RunResult } from '../runners/core/types';
@@ -35,21 +35,22 @@ for (const task of tasks) {
 };
 
 export default function SandboxPage() {
-  const languages = getLanguages();
-  const [langId, setLangId] = useState(() => prefsStore.getSandboxLanguage() ?? languages[0]?.meta.id ?? 'javascript');
-  const lang = languages.find((l) => l.meta.id === langId) ?? languages[0]!;
+  // Un choix par parcours de programmation, identifié par son runner (javascript, typescript…).
+  const languages = getCodeTracks().flatMap((tr) => (tr.meta.kind === 'code' ? [{ title: tr.meta.title, ...tr.meta.code }] : []));
+  const [langId, setLangId] = useState(() => prefsStore.getSandboxLanguage() ?? languages[0]?.runner ?? 'javascript');
+  const lang = languages.find((l) => l.runner === langId) ?? languages[0]!;
   const [code, setCode] = useState(() => prefsStore.getSandboxCode(langId) ?? DEFAULT_CODE[langId] ?? '');
   const [result, setResult] = useState<{ compile: CompileResult; run?: RunResult } | null>(null);
   const [busy, setBusy] = useState(false);
-  const mainFile = `main.${lang.meta.fileExtension}`;
+  const mainFile = `main.${lang.fileExtension}`;
 
   useEffect(() => {
     document.title = `${t('sandbox.title')} · ${t('app.name')}`;
   }, []);
 
   useEffect(() => {
-    void getRunner(lang.meta.runner).then((r) => r.load());
-  }, [lang.meta.runner]);
+    void getRunner(lang.runner).then((r) => r.load());
+  }, [lang.runner]);
 
   useAutosave(code, (value) => prefsStore.setSandboxCode(langId, value));
 
@@ -64,7 +65,7 @@ export default function SandboxPage() {
   const run = async () => {
     setBusy(true);
     try {
-      const runner = await getRunner(lang.meta.runner);
+      const runner = await getRunner(lang.runner);
       const compile = await runner.compile([{ name: runner.mainFile, content: code }]);
       // Dans le bac à sable, on exécute même s'il y a des erreurs de types :
       // utile pour expérimenter (le JavaScript est quand même produit).
@@ -85,8 +86,8 @@ export default function SandboxPage() {
             {t('sandbox.language')}{' '}
             <select value={langId} onChange={(e) => changeLanguage(e.target.value)}>
               {languages.map((l) => (
-                <option key={l.meta.id} value={l.meta.id}>
-                  {l.meta.title}
+                <option key={l.runner} value={l.runner}>
+                  {l.title}
                 </option>
               ))}
             </select>
@@ -100,11 +101,11 @@ export default function SandboxPage() {
         key={langId}
         path={`sandbox/${langId}`}
         value={code}
-        language={lang.meta.editorLanguage}
+        language={lang.editorLanguage}
         fileName={mainFile}
         onChange={setCode}
         onRun={run}
-        ariaLabel={`Bac à sable ${lang.meta.title}`}
+        ariaLabel={`Bac à sable ${lang.title}`}
       />
       <div className="output" aria-live="polite">
         {busy && <p className="muted">{t('exercise.working')}</p>}

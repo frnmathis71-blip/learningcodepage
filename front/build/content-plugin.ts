@@ -1,11 +1,11 @@
 /**
  * Plugin Vite : expose le contenu sous forme de « modules virtuels ».
  *
- *   import { languages, lessonLoaders } from 'virtual:lc-content';
- *     → la liste des langages et des leçons (petit, chargé tout de suite)
+ *   import { categories, lessonLoaders } from 'virtual:lc-content';
+ *     → catégories → parcours → leçons (petit, chargé tout de suite)
  *
- *   lessonLoaders['typescript/01-introduction']()
- *     → import('virtual:lc-lesson/typescript/01-introduction') : le cours
+ *   lessonLoaders['programmation/typescript/01-introduction']()
+ *     → import('virtual:lc-lesson/programmation/typescript/01-introduction') : le cours
  *       complet (HTML, énoncé, code), dans un fichier JS séparé, téléchargé
  *       seulement quand on ouvre la leçon.
  *
@@ -13,7 +13,7 @@
  */
 import path from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
-import { loadAllContent, loadLesson } from './content-loader.ts';
+import { allTracks, loadAllContent, loadLesson } from './content-loader.ts';
 
 const MANIFEST_ID = 'virtual:lc-content';
 const LESSON_PREFIX = 'virtual:lc-lesson/';
@@ -34,16 +34,18 @@ export function contentPlugin(contentDir: string): Plugin {
 
     load(id) {
       if (id === RESOLVED_MANIFEST) {
-        const languages = loadAllContent(dir);
-        const loaders = languages
-          .flatMap((l) => l.lessons.map((s) => `${l.meta.id}/${s.slug}`))
+        const categories = loadAllContent(dir);
+        const loaders = allTracks(categories)
+          .flatMap((t) => t.lessons.map((s) => `${t.meta.id}/${s.slug}`))
           .map((key) => `  ${JSON.stringify(key)}: () => import(${JSON.stringify(LESSON_PREFIX + key)}),`)
           .join('\n');
-        return `export const languages = ${JSON.stringify(languages)};\nexport const lessonLoaders = {\n${loaders}\n};\n`;
+        return `export const categories = ${JSON.stringify(categories)};\nexport const lessonLoaders = {\n${loaders}\n};\n`;
       }
       if (id.startsWith(RESOLVED_LESSON)) {
-        const [language, slug] = id.slice(RESOLVED_LESSON.length).split('/');
-        const data = loadLesson(dir, language!, slug!);
+        // "langues/japonais/kana/02-voyelles" → parcours "langues/japonais/kana", leçon "02-voyelles"
+        const key = id.slice(RESOLVED_LESSON.length);
+        const cut = key.lastIndexOf('/');
+        const data = loadLesson(dir, key.slice(0, cut), key.slice(cut + 1));
         return `export default ${JSON.stringify(data)};`;
       }
       return null;
