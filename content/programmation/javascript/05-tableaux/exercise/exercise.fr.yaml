@@ -1,0 +1,45 @@
+number: 5
+title: "Le tableau de bord, sans boucle"
+type: exercise
+story: |
+  Le tableau de bord de TaskFlow (leçon 3) était écrit avec des boucles. Votre
+  collègue veut le moderniser avec les méthodes de tableaux… mais il a laissé
+  deux bugs, dont un qui **abîme les données** d'origine.
+instructions: |
+  Complétez ou corrigez les fonctions, **sans écrire de boucle**
+  (`for`/`while`) : utilisez les méthodes de tableaux.
+
+  1. `upperTitles(titles)` renvoie les titres en majuscules (`toUpperCase()`).
+  2. `longTasks(durations)` renvoie les durées **strictement** supérieures à 30.
+  3. `totalMinutes(durations)` renvoie la somme (0 pour un tableau vide).
+  4. `hasUrgent(priorities)` renvoie `true` si au moins une priorité vaut 1.
+  5. `sortedDurations(durations)` renvoie les durées triées **numériquement**
+     par ordre croissant, **sans modifier** le tableau reçu.
+  6. `addTitle(titles, title)` renvoie un **nouveau** tableau avec le titre
+     ajouté à la fin, **sans modifier** celui reçu.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: forbid
+        patterns: [boucles]
+      - kind: runtime
+hints:
+  - |
+    `map` pour transformer, `filter` pour garder, `some` pour « au moins un ».
+    Exemple : `titles.map((t) => t.toUpperCase())`.
+  - |
+    `reduce((sum, m) => sum + m, 0)` : le `0` final est la valeur de départ ;
+    sans lui, un tableau vide provoque une erreur.
+  - |
+    `sort()` trie comme du texte ET modifie le tableau : écrivez
+    `[...durations].sort((a, b) => a - b)`. Pour ajouter sans modifier :
+    `[...titles, title]`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Aucune boucle : chaque fonction tient en **une ligne** qui dit ce qu'elle fait.
+  - `sort()` sans fonction de comparaison donnait `[10, 100, 9]`, et modifiait
+    le tableau de l'appelant : un bug sournois, qui apparaît « ailleurs ».
+  - `push` modifiait aussi le tableau reçu. `[...titles, title]` crée une
+    copie : l'original reste intact.

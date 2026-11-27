@@ -1,0 +1,47 @@
+number: 4
+title: "La boîte à outils de TaskFlow"
+type: exercise
+story: |
+  TaskFlow grandit, et le même code est recopié partout : formater une durée,
+  créer un libellé, repérer les tâches longues… Il est temps de ranger tout
+  ça dans des **fonctions réutilisables**.
+instructions: |
+  Complétez les quatre fonctions :
+
+  1. `formatDuration(minutes)` renvoie la durée en heures et minutes :
+     `90` → `"1 h 30"`, `45` → `"0 h 45"`, `120` → `"2 h 00"` (minutes
+     toujours sur **deux chiffres**). Indice : `%` donne le reste, et
+     `Math.floor` arrondit vers le bas.
+  2. `createLabel(title, priority)` renvoie `"Titre [P2]"`. Si la priorité
+     n'est pas donnée, elle vaut **2 par défaut**.
+  3. `isLong` est une **fonction fléchée** (déjà déclarée avec `const`) qui
+     renvoie `true` si la durée dépasse 60 minutes.
+  4. `applyToAll(durations, fn)` renvoie un **nouveau** tableau où `fn` a
+     été appliquée à chaque durée. Exemple :
+     `applyToAll([30, 90], formatDuration)` → `["0 h 30", "1 h 30"]`.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Pour `formatDuration` : heures = `Math.floor(minutes / 60)`, minutes
+    restantes = `minutes % 60`. Pour deux chiffres :
+    `String(rest).padStart(2, "0")` transforme `5` en `"05"`.
+  - |
+    Paramètre par défaut : `function createLabel(title, priority = 2)`.
+    Fonction fléchée courte : `const isLong = (minutes) => minutes > 60;`
+  - |
+    Pour `applyToAll` : créez `const result = [];`, parcourez `durations` avec
+    `for (const d of durations)`, ajoutez `fn(d)` avec `result.push(...)`, puis
+    `return result;`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `Math.floor` et `%` découpent une durée en heures et minutes ;
+    `padStart(2, "0")` complète à gauche avec des zéros.
+  - `priority = 2` : la valeur par défaut s'applique quand l'argument est absent.
+  - `isLong` montre qu'une fonction peut être **rangée dans une variable**.
+  - `applyToAll` reçoit une **fonction en paramètre** (callback) : vous venez
+    de recoder vous-même la méthode `map`, que la leçon 5 vous présentera !

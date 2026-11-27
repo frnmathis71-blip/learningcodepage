@@ -69,7 +69,7 @@ export const validationRuleSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('compile-ok') }),
   z.object({ kind: z.literal('compile-error'), codes: z.array(z.number().int()).min(1) }),
   z.object({ kind: z.literal('runtime') }),
-  z.object({ kind: z.literal('forbid'), patterns: z.array(z.enum(['any', 'as', '!', 'ts-ignore'])).min(1) }),
+  z.object({ kind: z.literal('forbid'), patterns: z.array(z.enum(['any', 'as', '!', 'ts-ignore', 'boucles'])).min(1) }),
 ]);
 
 /** Génération automatique de questions à partir des données. */

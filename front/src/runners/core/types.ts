@@ -71,7 +71,7 @@ export type ValidationRule =
   | { kind: 'compile-error'; codes: number[] }
   /** Les tests de tests.ts doivent tous passer à l'exécution. */
   | { kind: 'runtime' }
-  /** Certains éléments de syntaxe sont interdits (ex. "any"). */
+  /** Certains éléments de syntaxe sont interdits (ex. "any", "boucles"). */
   | { kind: 'forbid'; patterns: string[] };
 
 export interface RuleOutcome {

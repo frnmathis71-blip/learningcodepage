@@ -1,0 +1,42 @@
+number: 6
+title: "Les tâches deviennent des objets"
+type: exercise
+story: |
+  Fini les variables éparpillées : dans TaskFlow, une tâche est désormais un
+  **objet** `{ id, title, priority, done }`. Votre collègue a écrit les
+  premières fonctions… et un bug étrange est apparu : quand on termine une
+  tâche, **l'ancienne version change aussi** dans l'historique.
+instructions: |
+  1. `createTask(id, title, priority)` renvoie un objet
+     `{ id, title, priority, done: false }`, avec une priorité **2 par défaut**.
+  2. `completeTask(task)` renvoie une **copie** de la tâche avec `done: true`,
+     **sans modifier** l'objet reçu (c'est le bug à corriger).
+  3. `describe(task)` renvoie `"✅ Lire (P2)"` si la tâche est terminée,
+     `"⬜ Lire (P2)"` sinon. Utilisez la **déstructuration** dans le paramètre.
+  4. `countByPriority(tasks)` renvoie un objet qui compte les tâches par
+     priorité, par exemple `{ 1: 1, 2: 2 }`.
+  5. `findTask(tasks, id)` renvoie la tâche qui a cet `id`, ou `undefined`.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Raccourci : quand la variable a le même nom que la propriété, `{ id, title }`
+    suffit (au lieu de `{ id: id, title: title }`).
+  - |
+    `task.done = true` modifie l'objet de l'appelant. Écrivez
+    `return { ...task, done: true };`.
+  - |
+    Pour compter : partez de `const counts = {};`, puis pour chaque tâche
+    `counts[t.priority] = (counts[t.priority] ?? 0) + 1;`. Pour chercher :
+    `tasks.find((t) => t.id === id)`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `{ id, title, priority, done: false }` utilise le **raccourci de propriété**.
+  - Le bug de l'historique venait de `task.done = true` : la fonction modifiait
+    l'objet reçu, partagé par référence. `{ ...task, done: true }` crée une copie.
+  - `counts[t.priority] ?? 0` : la première fois, la case n'existe pas
+    (`undefined`), donc on part de 0.

@@ -1,0 +1,50 @@
+number: 7
+title: "TaskFlow 1.0"
+type: recap
+story: |
+  C'est le grand jour : TaskFlow passe en **version 1.0**. Toute la logique de
+  l'application tient dans six fonctions. Écrivez-les, et la liste de tâches
+  fonctionnera de bout en bout (cliquez sur *Exécuter* pour voir la démo en
+  bas du fichier).
+instructions: |
+  Une tâche est un objet `{ id, title, priority, done }`. Toutes les fonctions
+  reçoivent le tableau `tasks` et **ne doivent jamais le modifier** : elles
+  renvoient un nouveau tableau (ou une valeur).
+
+  1. `addTask(tasks, title, priority = 2)` ajoute une tâche non terminée, avec
+     l'id **le plus grand + 1** (1 pour une liste vide). Si le titre est vide
+     (ou ne contient que des espaces), renvoie `tasks` sans rien ajouter. Le
+     titre est enregistré sans espaces inutiles (`trim()`).
+  2. `toggleTask(tasks, id)` inverse `done` pour la tâche qui a cet id.
+  3. `removeTask(tasks, id)` supprime la tâche qui a cet id.
+  4. `filterTasks(tasks, filter)` : `"all"` → toutes, `"todo"` → non
+     terminées, `"done"` → terminées.
+  5. `stats(tasks)` renvoie `{ total, done, todo, percent }`, où `percent` est
+     le pourcentage de tâches terminées, **arrondi** (`Math.round`) ; 0 pour
+     une liste vide.
+  6. `render(tasks)` renvoie une ligne par tâche, triées par **priorité**
+     croissante (1 d'abord), au format `"⬜ [P1] Coder"` ou `"✅ [P2] Lire"`,
+     séparées par des retours à la ligne `"\n"`. Liste vide → `"Aucune tâche"`.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `addTask` : `const clean = title.trim(); if (clean === "") return tasks;`,
+    puis `const nextId = Math.max(0, ...tasks.map((t) => t.id)) + 1;` et
+    `return [...tasks, { id: nextId, title: clean, priority, done: false }];`.
+  - |
+    `toggleTask` : `tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t))`.
+    `removeTask` : `tasks.filter((t) => t.id !== id)`.
+  - |
+    `render` : triez une **copie** : `[...tasks].sort((a, b) => a.priority - b.priority)`,
+    puis `map` vers une ligne de texte, puis `.join("\n")`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  Six fonctions, aucune boucle, aucune modification des données reçues :
+  chaque action renvoie un **nouvel état**. C'est précisément le modèle de
+  React. Dans le parcours TypeScript, vous reprendrez ce code pour le
+  **typer** : TypeScript vérifiera qu'une tâche a toujours les bons champs.

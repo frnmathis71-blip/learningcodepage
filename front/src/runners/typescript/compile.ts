@@ -154,6 +154,11 @@ export function findForbidden(
     if (patterns.includes('any') && node.kind === ts.SyntaxKind.AnyKeyword) found.add('any');
     if (patterns.includes('as') && ts.isAsExpression(node)) found.add('as');
     if (patterns.includes('!') && ts.isNonNullExpression(node)) found.add('!');
+    if (
+      patterns.includes('boucles') &&
+      (ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isForInStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node))
+    )
+      found.add('boucles');
     ts.forEachChild(node, visit);
   };
   visit(sf);

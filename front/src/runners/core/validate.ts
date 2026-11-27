@@ -7,6 +7,15 @@
  */
 import type { CompileResult, RuleOutcome, RunResult, ValidationReport, ValidationRule } from './types';
 
+/** Libellés lisibles des éléments interdits (règle « forbid »). */
+const FORBIDDEN_LABELS: Record<string, string> = {
+  any: 'le type any',
+  as: 'les assertions « as »',
+  '!': "l'opérateur « ! » (non-null)",
+  'ts-ignore': 'les commentaires @ts-ignore',
+  boucles: 'les boucles (for, while) : utilisez les méthodes de tableaux',
+};
+
 /** Faut-il exécuter le programme ? Seulement si une règle « runtime » existe et que ça compile. */
 export function needsRun(rules: ValidationRule[], compile: CompileResult): boolean {
   return rules.some((r) => r.kind === 'runtime') && compile.ok;
@@ -48,7 +57,7 @@ export function evaluate(
       case 'forbid':
         return forbidden.length === 0
           ? { rule: rule.kind, passed: true, message: 'Aucun élément interdit.' }
-          : { rule: rule.kind, passed: false, message: `Interdit dans cet exercice : ${forbidden.join(', ')}.` };
+          : { rule: rule.kind, passed: false, message: `Interdit dans cet exercice : ${forbidden.map((f) => FORBIDDEN_LABELS[f] ?? f).join(', ')}.` };
       case 'runtime': {
         if (!run) return { rule: rule.kind, passed: false, message: 'Tests non exécutés : corrigez d’abord les erreurs de compilation.' };
         if (run.timedOut) return { rule: rule.kind, passed: false, message: 'Délai dépassé : y a-t-il une boucle infinie ?' };
