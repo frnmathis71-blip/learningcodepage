@@ -11,7 +11,7 @@
 import ts from 'typescript';
 import frMessages from 'typescript/lib/fr/diagnosticMessages.generated.json?raw';
 import type { SourceFile } from '../core/types';
-import { compileProgram, findForbidden, type ScriptLanguage } from './compile';
+import { compileProgram, findForbidden, type CompileMode, type ScriptLanguage } from './compile';
 
 // Vite regroupe ici, au moment du build, tous les fichiers lib.es*.d.ts
 // (définitions de Array, Promise, Map…). `eager: true` : inclus directement.
@@ -38,12 +38,13 @@ export interface CompileRequest {
   id: number;
   language: ScriptLanguage;
   files: SourceFile[];
+  mode?: CompileMode;
   forbid?: { file: string; patterns: string[] };
 }
 
 self.onmessage = (e: MessageEvent<CompileRequest>) => {
-  const { id, language, files, forbid } = e.data;
-  const { program, ...result } = compileProgram(ts, libFiles, files, language);
+  const { id, language, files, mode, forbid } = e.data;
+  const { program, ...result } = compileProgram(ts, libFiles, files, language, mode);
   const forbidden = forbid ? findForbidden(ts, program, forbid.file, forbid.patterns) : [];
   self.postMessage({ id, result, forbidden });
 };

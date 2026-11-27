@@ -108,6 +108,8 @@ export const stepSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('code'),
     timeoutMs: z.number().int().min(100).max(10000).default(3000),
+    /** script (défaut) | module (import/export entre fichiers) | dom (vraie page HTML). */
+    mode: z.enum(['script', 'module', 'dom']).default('script'),
     validation: z.array(validationRuleSchema).min(1),
   }),
   z.object({

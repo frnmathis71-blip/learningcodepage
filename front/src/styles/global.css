@@ -1026,3 +1026,33 @@ a {
     stroke-dashoffset: 0;
   }
 }
+
+/* ═══ Exercices DOM et modules ═════════════════════════════════════════════ */
+.preview-panel h3 {
+  font-size: 1rem;
+  margin: 8px 0 4px;
+}
+.preview-container {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff; /* la page de l'exercice a son propre style, sur fond blanc */
+  min-height: 120px;
+  overflow: hidden;
+}
+.preview-container > .muted {
+  padding: 12px;
+  margin: 0;
+}
+.page-preview {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border: 0;
+}
+.provided-file {
+  margin: 12px 0;
+}
+.provided-file summary {
+  cursor: pointer;
+  font-weight: 600;
+}

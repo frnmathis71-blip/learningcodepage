@@ -8,10 +8,10 @@
  *  test()    → compile + exécute + applique les règles de l'exercice
  * Seuls changent l'identifiant et l'extension des fichiers (.ts / .js).
  */
-import type { CompileResult, ExerciseSpec, LanguageRunner, RunOptions, RunResult, SourceFile, ValidationReport } from '../core/types';
+import type { CompileResult, ExecutionMode, ExerciseSpec, LanguageRunner, RunOptions, RunResult, SourceFile, ValidationReport } from '../core/types';
 import { evaluate, needsRun } from '../core/validate';
-import { executeInSandbox } from '../sandbox/host';
-import type { ScriptLanguage } from './compile';
+import { executeInPage, executeInSandbox, type Program } from '../sandbox/host';
+import type { CompileMode, ScriptLanguage } from './compile';
 import type { CompileRequest } from './compiler.worker';
 
 interface CompileResponse {
@@ -51,33 +51,53 @@ class ScriptRunner implements LanguageRunner {
     getWorker();
   }
 
-  private request(files: SourceFile[], forbid?: CompileRequest['forbid']): Promise<CompileResponse> {
+  private request(files: SourceFile[], mode: ExecutionMode | undefined, forbid?: CompileRequest['forbid']): Promise<CompileResponse> {
     const id = nextId++;
+    const compileMode: CompileMode = { module: mode === 'module', loopGuard: mode === 'dom' };
     return new Promise((resolve) => {
       waiting.set(id, resolve);
-      getWorker().postMessage({ id, language: this.id, files, forbid } satisfies CompileRequest);
+      getWorker().postMessage({ id, language: this.id, files, mode: compileMode, forbid } satisfies CompileRequest);
     });
   }
 
-  async compile(files: SourceFile[]): Promise<CompileResult> {
-    return (await this.request(files)).result;
+  async compile(files: SourceFile[], mode?: ExecutionMode): Promise<CompileResult> {
+    return (await this.request(files, mode)).result;
   }
 
-  /** Concatène le JS du code élève puis celui des tests (même portée). */
+  /**
+   * Prépare le programme à exécuter :
+   *  - script/dom : le JS du code élève puis celui des tests, dans la même portée ;
+   *  - module     : tous les fichiers en modules ; on exécute main puis tests.
+   */
+  private program(compiled: CompileResult, mode: ExecutionMode | undefined): Program {
+    if (mode === 'module') {
+      const entries = [this.mainFile, ...(this.testsFile in compiled.output ? [this.testsFile] : [])];
+      return { modules: compiled.output, entries };
+    }
+    return [compiled.output[this.mainFile] ?? '', compiled.output[this.testsFile] ?? ''].join('\n;\n');
+  }
+
   run(compiled: CompileResult, options: RunOptions): Promise<RunResult> {
-    const code = [compiled.output[this.mainFile] ?? '', compiled.output[this.testsFile] ?? ''].join('\n;\n');
-    return executeInSandbox(code, options.timeoutMs);
+    const program = this.program(compiled, options.mode);
+    if (options.page) {
+      const { container, html, css } = options.page;
+      return executeInPage(container, program, html, css, options.timeoutMs);
+    }
+    return executeInSandbox(program, options.timeoutMs);
   }
 
   async test(code: string, spec: ExerciseSpec): Promise<ValidationReport> {
-    const files: SourceFile[] = [{ name: this.mainFile, content: code }];
+    const files: SourceFile[] = [{ name: this.mainFile, content: code }, ...(spec.files ?? [])];
     if (spec.tests.trim()) files.push({ name: this.testsFile, content: spec.tests });
     const forbidRule = spec.validation.find((r) => r.kind === 'forbid');
     const { result, forbidden } = await this.request(
       files,
+      spec.mode,
       forbidRule ? { file: this.mainFile, patterns: forbidRule.patterns } : undefined,
     );
-    const run = needsRun(spec.validation, result) ? await this.run(result, { timeoutMs: spec.timeoutMs }) : undefined;
+    const run = needsRun(spec.validation, result)
+      ? await this.run(result, { timeoutMs: spec.timeoutMs, mode: spec.mode, ...(spec.page ? { page: spec.page } : {}) })
+      : undefined;
     return evaluate(spec.validation, this.mainFile, result, forbidden, run);
   }
 }

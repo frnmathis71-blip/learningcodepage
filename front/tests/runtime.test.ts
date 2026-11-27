@@ -1,6 +1,6 @@
 /** Tests du moteur d'exécution (assertions, formatage, asynchrone, délai). */
 import { describe, expect, test } from 'vitest';
-import { execute } from './node-runner';
+import { execute, executeDom } from './node-runner';
 
 async function exec(code: string, timeoutMs = 3000) {
   const r = await execute(code, timeoutMs);
@@ -57,5 +57,36 @@ describe('code asynchrone', () => {
   test('clearTimeout annule un minuteur', async () => {
     const r = await exec('const id = setTimeout(() => console.log("jamais"), 20); clearTimeout(id);');
     expect(r.logs).toEqual([]);
+  });
+});
+
+describe('modules et DOM', () => {
+  test('exécute des modules reliés par require', async () => {
+    const r = await execute({
+      modules: {
+        'main.js': 'const f = require("./format.js"); exports.x = f.double(21); console.log(exports.x);',
+        'format.js': 'exports.double = (n) => n * 2;',
+      },
+      entries: ['main.js'],
+    });
+    expect(r.logs.map((l) => l.text)).toEqual(['42']);
+  });
+
+  test('un module introuvable donne une erreur claire', async () => {
+    const r = await execute({ modules: { 'main.js': 'require("./absent.js");' }, entries: ['main.js'] });
+    expect(r.runtimeError).toContain('Module introuvable');
+  });
+
+  test('mode DOM : le code manipule la page', async () => {
+    const r = await executeDom('document.querySelector("#t").textContent = "ok"; console.log(document.body.innerHTML);', {
+      html: '<p id="t"></p>',
+      css: '',
+    });
+    expect(r.logs[0]!.text).toBe('<p id="t">ok</p>');
+  });
+
+  test('mode DOM : la garde arrête une boucle infinie', async () => {
+    const r = await executeDom('let i = 0; while (true) { __lcLoopGuard(); i++; }', { html: '', css: '' }, 200);
+    expect(r.runtimeError).toContain('Délai dépassé');
   });
 });

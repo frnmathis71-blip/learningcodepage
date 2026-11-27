@@ -1,0 +1,2 @@
+body { transition: background 0.2s; }
+body.dark { background: #171b21; color: #e6e9ed; }

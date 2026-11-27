@@ -12,10 +12,13 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
+import { Window } from 'happy-dom';
 import ts from 'typescript';
-import type { ExerciseSpec, LogEntry, RunResult, ValidationReport } from '../src/runners/core/types';
+import type { ExecutionMode, LogEntry, PageSpec, RunResult, SourceFile, ValidationReport, ValidationRule } from '../src/runners/core/types';
 import { evaluate, needsRun } from '../src/runners/core/validate';
 import { compileProgram, findForbidden, type ScriptLanguage } from '../src/runners/typescript/compile';
+
+type Program = string | { modules: Record<string, string>; entries: string[] };
 
 const require = createRequire(import.meta.url);
 const tsDir = path.dirname(require.resolve('typescript'));
@@ -29,15 +32,43 @@ const runtimeSource = fs.readFileSync(path.join(__dirname, '../public/sandbox/ru
 // Script du thread : runtime.js (qui définit lcExecute) + branchement sur parentPort.
 const threadSource = `${runtimeSource}
 const { parentPort, workerData } = require('node:worker_threads');
-lcExecute(workerData.code, (m) => parentPort.postMessage(m))
+lcExecute(workerData.code, (m) => parentPort.postMessage(m), { timeoutMs: workerData.timeoutMs })
   .then((r) => parentPort.postMessage(Object.assign({ type: 'done' }, r)));`;
 
+/** lcExecute et lcMemoryStorage, chargés depuis runtime.js pour le mode DOM (thread principal). */
+const runtime = new Function(`${runtimeSource}\nreturn { lcExecute, lcMemoryStorage };`)() as {
+  lcExecute: (p: Program, emit: (m: LogEntry) => void, o: { globals?: Record<string, unknown>; timeoutMs?: number }) => Promise<Partial<RunResult>>;
+  lcMemoryStorage: () => unknown;
+};
+
+/**
+ * Mode DOM : exécution dans une page simulée par happy-dom (thread principal).
+ * Les boucles infinies sont arrêtées par la garde insérée à la compilation.
+ */
+export async function executeDom(program: Program, page: PageSpec, timeoutMs = 3000): Promise<RunResult> {
+  const window = new Window();
+  window.document.body.innerHTML = page.html;
+  const logs: LogEntry[] = [];
+  const started = Date.now();
+  const realConsole = globalThis.console;
+  try {
+    const r = await runtime.lcExecute(program, (m) => logs.push(m), {
+      timeoutMs,
+      globals: { document: window.document, window, localStorage: runtime.lcMemoryStorage(), Event: window.Event },
+    });
+    return { tests: [], timedOut: false, ...r, logs, durationMs: Date.now() - started };
+  } finally {
+    globalThis.console = realConsole; // lcExecute remplace la console globale
+    await window.happyDOM.close();
+  }
+}
+
 /** Exécute du JavaScript dans un thread isolé, avec délai maximal. */
-export function execute(code: string, timeoutMs = 3000): Promise<RunResult> {
+export function execute(code: Program, timeoutMs = 3000): Promise<RunResult> {
   return new Promise((resolve) => {
     const started = Date.now();
     const logs: LogEntry[] = [];
-    const worker = new Worker(threadSource, { eval: true, workerData: { code } });
+    const worker = new Worker(threadSource, { eval: true, workerData: { code, timeoutMs } });
     const finish = (r: Partial<RunResult>): void => {
       clearTimeout(timer);
       void worker.terminate();
@@ -52,20 +83,35 @@ export function execute(code: string, timeoutMs = 3000): Promise<RunResult> {
   });
 }
 
-export async function runTests(code: string, spec: ExerciseSpec, language: ScriptLanguage = 'typescript'): Promise<ValidationReport> {
+export interface NodeExerciseSpec {
+  tests: string;
+  validation: ValidationRule[];
+  timeoutMs: number;
+  mode?: ExecutionMode;
+  files?: SourceFile[];
+  page?: PageSpec | null;
+}
+
+export async function runTests(code: string, spec: NodeExerciseSpec, language: ScriptLanguage = 'typescript'): Promise<ValidationReport> {
   const ext = language === 'typescript' ? 'ts' : 'js';
   const main = `main.${ext}`;
   const testsFile = `tests.${ext}`;
-  const files = [{ name: main, content: code }];
+  const files = [{ name: main, content: code }, ...(spec.files ?? [])];
   if (spec.tests.trim()) files.push({ name: testsFile, content: spec.tests });
-  const { program, ...compile } = compileProgram(ts, libFiles, files, language);
+  const { program, ...compile } = compileProgram(ts, libFiles, files, language, {
+    module: spec.mode === 'module',
+    loopGuard: spec.mode === 'dom',
+  });
   const forbidRule = spec.validation.find((r) => r.kind === 'forbid');
   const forbidden = forbidRule ? findForbidden(ts, program, main, forbidRule.patterns) : [];
 
   let run: RunResult | undefined;
   if (needsRun(spec.validation, compile)) {
-    const js = [compile.output[main] ?? '', compile.output[testsFile] ?? ''].join('\n;\n');
-    run = await execute(js, spec.timeoutMs);
+    const js: Program =
+      spec.mode === 'module'
+        ? { modules: compile.output, entries: [main, ...(testsFile in compile.output ? [testsFile] : [])] }
+        : [compile.output[main] ?? '', compile.output[testsFile] ?? ''].join('\n;\n');
+    run = spec.mode === 'dom' && spec.page ? await executeDom(js, spec.page, spec.timeoutMs) : await execute(js, spec.timeoutMs);
   }
   return evaluate(spec.validation, main, compile, forbidden, run);
 }

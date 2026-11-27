@@ -1,0 +1,45 @@
+number: 19
+title: "TaskFlow se souvient"
+type: exercise
+story: |
+  Les utilisateurs se plaignent : au moindre rechargement, leurs tâches et
+  leur thème disparaissent. Pire, un utilisateur a modifié son stockage à la
+  main et TaskFlow ne démarre plus. Il faut une sauvegarde **fiable**.
+instructions: |
+  1. `saveTasks(tasks)` enregistre le tableau sous la clé `"taskflow:v1"` (en JSON).
+  2. `loadTasks()` renvoie le tableau enregistré, ou `[]` si la clé est
+     absente, si le JSON est abîmé, ou si ce n'est pas un tableau. Elle ne
+     doit **jamais** planter.
+  3. `savePreference(name, value)` enregistre une préférence dans un **objet**
+     stocké sous la clé `"taskflow:prefs"`, sans effacer les autres
+     préférences ; `loadPreference(name, defaultValue)` la relit (ou renvoie
+     `defaultValue`).
+  4. `setupThemeButton()` : applique au démarrage le thème enregistré
+     (préférence `"theme"`, `"clair"` par défaut) en ajoutant la classe
+     `dark` à `document.body` si le thème est `"sombre"`. Chaque clic sur
+     `#theme` bascule le thème, met à jour la classe et l'**enregistre**.
+steps:
+  - type: code
+    mode: dom
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `saveTasks` : `localStorage.setItem("taskflow:v1", JSON.stringify(tasks));`.
+    Pour `loadTasks`, reprenez le modèle « lecture défensive » du cours.
+  - |
+    `savePreference` : lisez l'objet existant (avec la même prudence que
+    `loadTasks`, `{}` par défaut), puis enregistrez `{ ...prefs, [name]: value }`.
+    `[name]` entre crochets utilise la VALEUR de la variable comme clé.
+  - |
+    `setupThemeButton` : `document.body.classList.toggle("dark", theme === "sombre")`
+    au démarrage et à chaque clic, après avoir inversé `theme` et appelé
+    `savePreference("theme", theme)`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Écrire en JSON, relire avec `try/catch` et vérifier le format : la
+    sauvegarde résiste aux données absentes, abîmées ou anciennes.
+  - `{ ...prefs, [name]: value }` (spread + clé calculée) met à jour une
+    préférence sans perdre les autres.

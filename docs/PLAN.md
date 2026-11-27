@@ -416,9 +416,9 @@ Pour un apprenant sans bases JavaScript, avant TypeScript. Fil rouge : TaskFlow.
 | 8–12 | Classes, erreurs, texte et regex, Map/Set et syntaxe moderne, closures et this | ✅ |
 | 13–14 | Asynchrone : promesses, async/await et fetch | ✅ |
 | 15 | Récapitulatif : TaskFlow 2.0 | ✅ |
-| 16 | Modules (import / export) — nécessite des exercices multi-fichiers | à faire |
-| 17–19 | DOM, événements et formulaires, stockage navigateur — nécessite une vraie page dans le bac à sable | à faire |
-| 20 | Projet final : TaskFlow, application web complète | à faire |
+| 16 | Modules (import / export) — exercices multi-fichiers (`mode: module`) | ✅ |
+| 17–19 | DOM, événements et formulaires, stockage navigateur — vraie page dans l'aperçu (`mode: dom`) | ✅ |
+| 20 | Projet final : TaskFlow, application web complète | ✅ |
 
 ## 10. Feuille de route
 

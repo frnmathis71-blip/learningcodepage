@@ -1,0 +1,45 @@
+number: 16
+title: "TaskFlow en plusieurs fichiers"
+type: exercise
+story: |
+  TaskFlow est découpé en modules. Un collègue a déjà écrit `format.js`
+  (affiché ci-dessous, en lecture seule). À vous d'écrire `main.js` : il doit
+  **importer** les outils de `format.js` et **exporter** ses propres fonctions,
+  que le reste de l'application (et les tests) importeront.
+instructions: |
+  Dans votre fichier :
+
+  1. Importez `formatDuration` et `MAX_TITLE_LENGTH` (exports **nommés**) et
+     `slugify` (export **par défaut**) depuis `"./format.js"`.
+  2. Exportez (export nommé) la constante `PRIORITY_LABELS` :
+     `{ 1: "haute", 2: "moyenne", 3: "basse" }`.
+  3. Exportez (export nommé) `describeTask(task)` qui renvoie par exemple
+     `"Réviser (moyenne, 1 h 30)"` pour `{ title: "Réviser", priority: 2, minutes: 90 }`
+     (utilisez `formatDuration`).
+  4. Exportez **par défaut** `createTask(title, priority = 2, minutes = 30)` qui
+     renvoie `{ title, priority, minutes, slug }`, où `slug` vient de
+     `slugify(title)`. Elle lève `Error("Titre trop long")` si le titre
+     dépasse `MAX_TITLE_LENGTH`.
+steps:
+  - type: code
+    mode: module
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Première ligne : `import slugify, { formatDuration, MAX_TITLE_LENGTH } from "./format.js";`
+  - |
+    Il suffit d'ajouter `export` devant la déclaration :
+    `export const PRIORITY_LABELS = …` et `export function describeTask(task) { … }`.
+  - |
+    Pour l'export par défaut : `export default function createTask(title, priority = 2, minutes = 30) { … }`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `slugify` est l'export **par défaut** de `format.js` : on l'importe **sans**
+    accolades. Les deux autres sont **nommés** : entre accolades.
+  - La fonction `pad` de `format.js` n'est pas exportée : elle reste un détail
+    interne, inaccessible depuis votre fichier.
+  - Les tests font `import createTask, { describeTask, PRIORITY_LABELS } from "./main.js"` :
+    c'est exactement ainsi qu'un autre module de l'application utilisera le vôtre.

@@ -59,8 +59,25 @@ export interface RunResult {
   durationMs: number;
 }
 
+/**
+ * Mode d'exécution d'un exercice :
+ *  - script : un seul fichier, exécuté dans un Worker isolé (par défaut) ;
+ *  - module : plusieurs fichiers reliés par import/export ;
+ *  - dom    : le code manipule une vraie page HTML, affichée dans l'aperçu.
+ */
+export type ExecutionMode = 'script' | 'module' | 'dom';
+
+/** Page HTML/CSS de départ d'un exercice DOM. */
+export interface PageSpec {
+  html: string;
+  css: string;
+}
+
 export interface RunOptions {
   timeoutMs: number;
+  mode?: ExecutionMode;
+  /** Mode DOM : la page et l'élément où afficher l'aperçu (iframe visible). */
+  page?: PageSpec & { container: HTMLElement };
 }
 
 /** Une règle de validation d'exercice (décrite dans exercise.fr.yaml). */
@@ -93,6 +110,11 @@ export interface ExerciseSpec {
   tests: string;
   validation: ValidationRule[];
   timeoutMs: number;
+  mode?: ExecutionMode;
+  /** Modules fournis par l'exercice (lecture seule), ex. format.js. */
+  files?: SourceFile[];
+  /** Mode DOM : page de départ + conteneur de l'aperçu. */
+  page?: PageSpec & { container: HTMLElement };
 }
 
 export interface LanguageRunner {
@@ -101,7 +123,7 @@ export interface LanguageRunner {
   readonly mainFile: string;
   /** Charge le moteur (lourd) à la demande. Appelable plusieurs fois. */
   load(): Promise<void>;
-  compile(files: SourceFile[]): Promise<CompileResult>;
+  compile(files: SourceFile[], mode?: ExecutionMode): Promise<CompileResult>;
   run(compiled: CompileResult, options: RunOptions): Promise<RunResult>;
   /** Compile + exécute + applique toutes les règles de l'exercice. */
   test(code: string, spec: ExerciseSpec): Promise<ValidationReport>;

@@ -1,0 +1,11 @@
+body { max-width: 560px; }
+form, .filters, footer { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+#title { flex: 1; min-width: 160px; }
+#error { color: #c4232b; min-height: 1.4em; margin: 4px 0; }
+.filters button.active { background: #2459c4; color: #fff; border-color: #2459c4; }
+button { padding: 4px 10px; border: 1px solid #c8ced6; border-radius: 6px; background: #f3f5f8; cursor: pointer; }
+#task-list { list-style: none; padding: 0; }
+#task-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin: 4px 0; border: 1px solid #d5dae1; border-radius: 6px; cursor: pointer; }
+#task-list li.done .title { text-decoration: line-through; color: #777; }
+.delete { border: none; background: none; color: #c4232b; font-size: 1rem; }
+footer { justify-content: space-between; color: #555; }

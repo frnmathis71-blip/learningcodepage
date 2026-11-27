@@ -22,9 +22,21 @@ export type TypeScriptModule = typeof TS;
  */
 export type ScriptLanguage = 'typescript' | 'javascript';
 
+/** Options de compilation propres à un exercice. */
+export interface CompileMode {
+  /** Fichiers = modules (import/export), émis en CommonJS pour notre petit chargeur. */
+  module?: boolean;
+  /** Insère __lcLoopGuard() au début de chaque boucle (code exécuté hors Worker : DOM). */
+  loopGuard?: boolean;
+}
+
+/** Nom de la fonction de garde injectée dans les boucles (fournie par runtime.js). */
+export const LOOP_GUARD = '__lcLoopGuard';
+
 /** Options du compilateur imposées aux élèves : mode strict, JS moderne, pas de DOM. */
-export function compilerOptions(ts: TypeScriptModule, language: ScriptLanguage = 'typescript'): TS.CompilerOptions {
+export function compilerOptions(ts: TypeScriptModule, language: ScriptLanguage = 'typescript', mode: CompileMode = {}): TS.CompilerOptions {
   return {
+    ...(mode.module ? { module: ts.ModuleKind.CommonJS, esModuleInterop: true } : {}),
     allowJs: language === 'javascript',
     checkJs: false,
     // Dossier de sortie virtuel : évite d'écraser main.js quand la source est déjà du JS.
@@ -55,8 +67,9 @@ export function compileProgram(
   libFiles: ReadonlyMap<string, string>,
   files: SourceFile[],
   language: ScriptLanguage = 'typescript',
+  mode: CompileMode = {},
 ): CompileResult & { program: TS.Program } {
-  const options = compilerOptions(ts, language);
+  const options = compilerOptions(ts, language, mode);
 
   // 1. Système de fichiers virtuel : tout est en mémoire.
   const sources = new Map<string, string>();
@@ -102,7 +115,7 @@ export function compileProgram(
 
   // 4. Diagnostics (erreurs de syntaxe + erreurs de types), puis émission du JS.
   const raw = ts.getPreEmitDiagnostics(program);
-  program.emit();
+  program.emit(undefined, undefined, undefined, false, mode.loopGuard ? { before: [loopGuardTransformer(ts)] } : undefined);
 
   const diagnostics = raw
     .filter((d) => d.file === undefined || !d.file.fileName.startsWith('/lib.'))
@@ -165,3 +178,32 @@ export function findForbidden(
   if (patterns.includes('ts-ignore') && /@ts-(ignore|nocheck)/.test(sf.text)) found.add('ts-ignore');
   return [...found];
 }
+
+/**
+ * Transformateur TypeScript : ajoute `__lcLoopGuard();` au début du corps de
+ * chaque boucle (for, for…of, for…in, while, do…while).
+ *
+ * Pourquoi ? Le code des exercices DOM s'exécute dans la page de l'iframe et
+ * non dans un Worker : on ne peut pas le « tuer » avec terminate(). La garde
+ * vérifie à chaque tour que le délai maximal n'est pas dépassé, et lève une
+ * erreur sinon : une boucle infinie s'arrête proprement.
+ */
+export function loopGuardTransformer(ts: TypeScriptModule): TS.TransformerFactory<TS.SourceFile> {
+  return (context) => {
+    const f = context.factory;
+    const guard = (): TS.Statement => f.createExpressionStatement(f.createCallExpression(f.createIdentifier(LOOP_GUARD), undefined, []));
+    const guardBody = (body: TS.Statement): TS.Statement =>
+      ts.isBlock(body) ? f.updateBlock(body, [guard(), ...body.statements]) : f.createBlock([guard(), body], true);
+    const visit = (node: TS.Node): TS.Node => {
+      const n = ts.visitEachChild(node, visit, context);
+      if (ts.isForStatement(n)) return f.updateForStatement(n, n.initializer, n.condition, n.incrementor, guardBody(n.statement));
+      if (ts.isForOfStatement(n)) return f.updateForOfStatement(n, n.awaitModifier, n.initializer, n.expression, guardBody(n.statement));
+      if (ts.isForInStatement(n)) return f.updateForInStatement(n, n.initializer, n.expression, guardBody(n.statement));
+      if (ts.isWhileStatement(n)) return f.updateWhileStatement(n, n.expression, guardBody(n.statement));
+      if (ts.isDoStatement(n)) return f.updateDoStatement(n, guardBody(n.statement), n.expression);
+      return n;
+    };
+    return (sf) => ts.visitNode(sf, visit) as TS.SourceFile;
+  };
+}
+

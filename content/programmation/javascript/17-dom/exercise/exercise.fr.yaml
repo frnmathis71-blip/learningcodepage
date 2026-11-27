@@ -1,0 +1,43 @@
+number: 17
+title: "TaskFlow s'affiche enfin"
+type: exercise
+story: |
+  Fini la console : TaskFlow s'affiche dans une vraie page ! Le HTML est prêt
+  (`page.html`, ci-dessous). À vous d'écrire le JavaScript qui remplit la
+  liste. Attention : la première version, écrite avec `innerHTML`, a une
+  **faille de sécurité**. Une tâche nommée `<b>Hack</b>` s'affiche en gras…
+instructions: |
+  1. `renderTasks(tasks)` vide `#task-list`, puis crée un `<li>` par tâche :
+     - texte : le titre (avec `textContent`, **jamais** `innerHTML`) ;
+     - attribut `data-id` : l'id de la tâche ;
+     - classe `done` si la tâche est terminée, classe `urgent` si sa priorité vaut 1.
+  2. `renderSummary(tasks)` écrit dans `#summary` : `"2 tâche(s) à faire sur 3"`.
+  3. `select(id)` ajoute la classe `selected` au `<li>` qui a ce `data-id`, et
+     la **retire** de tous les autres.
+
+  Cliquez sur **Exécuter** : la page apparaît dans l'aperçu.
+steps:
+  - type: code
+    mode: dom
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `const list = document.querySelector("#task-list"); list.replaceChildren();`
+    puis pour chaque tâche : `const li = document.createElement("li");`,
+    `li.textContent = task.title;`, `li.dataset.id = task.id;`, `list.append(li);`.
+  - |
+    `li.classList.toggle("done", task.done);` ajoute la classe si
+    `task.done` est vrai, et la retire sinon.
+  - |
+    `select` : parcourez `document.querySelectorAll("#task-list li")` et faites
+    `li.classList.toggle("selected", li.dataset.id === String(id))`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `textContent` affiche `<b>Hack</b>` tel quel : pas de faille XSS.
+  - `dataset.id` lit et écrit l'attribut `data-id` ; il contient toujours du
+    **texte**, d'où le `String(id)` pour comparer.
+  - `classList.toggle(nom, condition)` évite les `if/else` pour ajouter ou
+    retirer une classe.

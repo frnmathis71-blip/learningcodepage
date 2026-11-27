@@ -102,5 +102,8 @@
   "steps.retryStep": "Refaire cette étape",
   "lock.reason": "terminez d'abord la leçon précédente",
   "lock.unlock": "Déverrouiller",
-  "lock.confirm": "Déverrouiller « {title} » sans avoir terminé la leçon précédente ?"
+  "lock.confirm": "Déverrouiller « {title} » sans avoir terminé la leçon précédente ?",
+  "preview.title": "Aperçu de la page",
+  "preview.empty": "Cliquez sur « Exécuter » pour afficher la page. Vous pourrez ensuite interagir avec elle.",
+  "exercise.providedFile": "Fichier fourni :"
 }

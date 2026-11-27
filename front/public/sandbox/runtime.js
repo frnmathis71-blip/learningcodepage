@@ -28,13 +28,28 @@
  */
 
 /**
- * @param {string} code  JavaScript à exécuter (code élève puis tests)
+ * @typedef {{ modules: Record<string, string>, entries: string[] }} ModuleProgram
+ *   Programme en plusieurs fichiers (modules CommonJS produits par le compilateur) :
+ *   `entries` sont exécutés dans l'ordre (ex. main puis tests), `require` relie le reste.
+ * @typedef {{ globals?: Record<string, unknown>, timeoutMs?: number }} ExecuteOptions
+ *   globals : variables supplémentaires visibles par le code (document, window… pour le DOM).
+ */
+
+/**
+ * @param {string | ModuleProgram} program  JavaScript à exécuter (code élève puis tests)
  * @param {(m: LogMessage) => void} emit  reçoit chaque console.log
+ * @param {ExecuteOptions} [options]
  * @returns {Promise<ExecuteResult>}
  */
-async function lcExecute(code, emit) {
+async function lcExecute(program, emit, options = {}) {
   const MAX_LOGS = 500;
   let logCount = 0;
+  // Garde des boucles (insérée par le compilateur pour le code exécuté hors Worker) :
+  // au-delà du délai, on lève une erreur au lieu de geler la page.
+  const deadline = Date.now() + (options.timeoutMs ?? 3000);
+  const __lcLoopGuard = () => {
+    if (Date.now() > deadline) throw new Error('Délai dépassé : y a-t-il une boucle infinie ?');
+  };
 
   /** Affichage lisible d'une valeur, comme dans la console du navigateur. */
   function format(value, depth = 0, seen = new WeakSet()) {
@@ -185,11 +200,41 @@ async function lcExecute(code, emit) {
     registered.push({ name, fn });
   };
 
-  // 1) Exécution du programme. `new Function` crée une fonction à partir du
-  //    texte : les paramètres console/test/expect masquent les globales.
+  // Variables visibles par le code : on les passe en PARAMÈTRES de la fonction
+  // créée par `new Function`, ce qui masque les globales du même nom.
+  /** @type {Record<string, unknown>} */
+  const scope = Object.assign(
+    { console: fakeConsole, test, expect, __lcLoopGuard },
+    timers,
+    options.globals ?? {},
+  );
+  const names = Object.keys(scope);
+  const values = names.map((n) => scope[n]);
+
+  /** Chargeur de modules minimal (CommonJS) : chaque fichier n'est exécuté qu'une fois. */
+  const runModules = (/** @type {ModuleProgram} */ prog) => {
+    const strip = (/** @type {string} */ name) => name.replace(/^\.\//, '').replace(/\.(js|ts)$/, '');
+    /** @type {Record<string, string>} */
+    const sources = {};
+    for (const [name, src] of Object.entries(prog.modules)) sources[strip(name)] = src;
+    /** @type {Record<string, { exports: any }>} */
+    const cache = {};
+    const require = (/** @type {string} */ spec) => {
+      const key = strip(spec);
+      if (cache[key]) return cache[key].exports;
+      if (!(key in sources)) throw new Error('Module introuvable : ' + spec);
+      const module = { exports: {} };
+      cache[key] = module;
+      new Function(...names, 'exports', 'require', 'module', sources[key])(...values, module.exports, require, module);
+      return module.exports;
+    };
+    for (const entry of prog.entries) require(entry);
+  };
+
+  // 1) Exécution du programme.
   try {
-    const program = new Function('console', 'test', 'expect', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', code);
-    program(fakeConsole, test, expect, timers.setTimeout, timers.clearTimeout, timers.setInterval, timers.clearInterval);
+    if (typeof program === 'string') new Function(...names, program)(...values);
+    else runModules(program);
     await settle();
   } catch (e) {
     return { tests: [], runtimeError: format(e) };
@@ -210,6 +255,26 @@ async function lcExecute(code, emit) {
   return { tests };
 }
 
+/**
+ * Stockage en mémoire qui imite localStorage. L'iframe d'exécution a une origine
+ * « opaque » : le vrai localStorage y est interdit (c'est voulu, pour
+ * l'isolation). Les exercices sur le stockage utilisent donc ce substitut.
+ */
+function lcMemoryStorage() {
+  /** @type {Map<string, string>} */
+  const data = new Map();
+  return {
+    getItem: (/** @type {string} */ k) => (data.has(String(k)) ? data.get(String(k)) : null),
+    setItem: (/** @type {string} */ k, /** @type {unknown} */ v) => void data.set(String(k), String(v)),
+    removeItem: (/** @type {string} */ k) => void data.delete(String(k)),
+    clear: () => data.clear(),
+    key: (/** @type {number} */ i) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
+  };
+}
+
 /** Côté Worker : attend un message { code }, répond { type: 'done', ... }. */
 function lcWorkerBootstrap() {
   self.addEventListener('unhandledrejection', (e) => {
@@ -217,7 +282,7 @@ function lcWorkerBootstrap() {
   });
   self.onmessage = (e) => {
     // @ts-ignore — lcExecute est concaténé avant ce code dans le Worker.
-    lcExecute(e.data.code, (m) => postMessage(m)).then((r) => postMessage(Object.assign({ type: 'done' }, r)));
+    lcExecute(e.data.code, (m) => postMessage(m), { timeoutMs: e.data.timeoutMs }).then((r) => postMessage(Object.assign({ type: 'done' }, r)));
   };
 }
 
@@ -230,8 +295,25 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     // On n'accepte que les messages de la page qui nous contient.
     if (event.source !== window.parent) return;
     const data = event.data;
-    if (!data || data.type !== 'run') return;
+    if (!data || (data.type !== 'run' && data.type !== 'run-dom')) return;
     const reply = (/** @type {object} */ msg) => window.parent.postMessage(Object.assign({ id: data.id }, msg), '*');
+
+    // Mode DOM : le code s'exécute DANS cette page (visible dans l'aperçu), avec
+    // le HTML et le CSS de l'exercice. Pas de Worker ici (pas de document dans
+    // un Worker) : c'est la garde insérée dans les boucles qui protège du gel.
+    if (data.type === 'run-dom') {
+      document.body.innerHTML = data.html || '';
+      const style = document.createElement('style');
+      style.textContent = 'body{font-family:system-ui,sans-serif;margin:12px;line-height:1.5}' + (data.css || '');
+      document.head.appendChild(style);
+      lcExecute(data.code, (m) => reply(m), {
+        timeoutMs: data.timeoutMs,
+        globals: { document, window, localStorage: lcMemoryStorage(), Event: window.Event },
+      })
+        .then((r) => reply(Object.assign({ type: 'done', timedOut: false }, r)))
+        .catch((e) => reply({ type: 'done', tests: [], timedOut: false, runtimeError: String(e) }));
+      return;
+    }
 
     const worker = new Worker(workerUrl);
     let finished = false;
@@ -260,7 +342,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       worker.terminate();
       reply({ type: 'done', tests: [], timedOut: false, runtimeError: e.message || 'Erreur inconnue' });
     };
-    worker.postMessage({ code: data.code });
+    worker.postMessage({ code: data.code, timeoutMs: data.timeoutMs });
   });
 
   window.parent.postMessage({ type: 'ready' }, '*');

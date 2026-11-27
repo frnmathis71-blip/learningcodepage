@@ -39,6 +39,9 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
   const [busy, setBusy] = useState<false | 'engine' | 'working'>(false);
   const [showSolution, setShowSolution] = useState(false);
   const runnerRef = useRef<LanguageRunner | null>(null);
+  // Mode DOM : élément où l'aperçu de la page (iframe visible) est affiché.
+  const previewRef = useRef<HTMLDivElement>(null);
+  const pageFor = () => (files.page && previewRef.current ? { page: { ...files.page, container: previewRef.current } } : {});
 
   useEffect(() => {
     document.title = `${exercise.title} · ${t('app.name')}`;
@@ -72,8 +75,9 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
   const run = useCallback(
     () =>
       withRunner(async (runner) => {
-        const compile = await runner.compile([{ name: runner.mainFile, content: code }]);
-        const result = compile.ok ? await runner.run(compile, { timeoutMs: step.timeoutMs }) : undefined;
+        // Le code de l'élève + les modules fournis par l'exercice (mode module).
+        const compile = await runner.compile([{ name: runner.mainFile, content: code }, ...files.files], step.mode);
+        const result = compile.ok ? await runner.run(compile, { timeoutMs: step.timeoutMs, mode: step.mode, ...pageFor() }) : undefined;
         setOutput({ kind: 'run', compile, run: result });
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,6 +91,9 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
         tests: files.tests,
         validation: step.validation,
         timeoutMs: step.timeoutMs,
+        mode: step.mode,
+        files: files.files,
+        ...pageFor(),
       });
       update({
         attempts: progress.attempts + 1,
@@ -124,6 +131,27 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
         <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.storyHtml }} />
         <h2>{t('exercise.instructions')}</h2>
         <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.instructionsHtml }} />
+        {/* Fichiers fournis par l'exercice (lecture seule) : modules à importer, page HTML. */}
+        {files.files.map((f) => (
+          <details key={f.name} className="provided-file" open>
+            <summary>
+              {t('exercise.providedFile')} <code>{f.name}</code>
+            </summary>
+            <pre className="code-block">
+              <code>{f.content}</code>
+            </pre>
+          </details>
+        ))}
+        {files.page && (
+          <details className="provided-file">
+            <summary>
+              {t('exercise.providedFile')} <code>page.html</code>
+            </summary>
+            <pre className="code-block">
+              <code>{files.page.html}</code>
+            </pre>
+          </details>
+        )}
 
         {/* Indices dévoilés un par un. */}
         <div className="hints">
@@ -189,9 +217,17 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
           fileName={mainFile}
           onChange={setCode}
           onRun={run}
-          extraFiles={files.tests ? [{ name: `tests.${ext}`, content: files.tests }] : []}
+          extraFiles={[...files.files, ...(files.tests ? [{ name: `tests.${ext}`, content: files.tests }] : [])]}
           ariaLabel={`Code de l'exercice ${exercise.title}`}
         />
+        {files.page && (
+          <section className="preview-panel" aria-label={t('preview.title')}>
+            <h3>{t('preview.title')}</h3>
+            <div ref={previewRef} className="preview-container">
+              <p className="muted">{t('preview.empty')}</p>
+            </div>
+          </section>
+        )}
         <div className="output" aria-live="polite">
           {busy && <p className="muted">{busy === 'engine' ? t('exercise.loadingEngine') : t('exercise.working')}</p>}
           {output.kind === 'run' && (

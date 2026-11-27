@@ -82,7 +82,15 @@ export interface ExerciseData {
   passScore: number;
   steps: StepFile[];
   /** Fichiers de l'étape « code » (programmation). */
-  code: { starter: string; solution: string; tests: string } | null;
+  code: {
+    starter: string;
+    solution: string;
+    tests: string;
+    /** Modules fournis par l'exercice, en lecture seule (mode module). */
+    files: { name: string; content: string }[];
+    /** Page de départ (mode dom) : page.html et style.css du dossier de l'exercice. */
+    page: { html: string; css: string } | null;
+  } | null;
   /** Données de langue embarquées (pour générer les questions dans le navigateur). */
   data: {
     kana: Kana[];
@@ -366,10 +374,24 @@ export function loadLesson(contentDir: string, trackId: string, slug: string): L
       if (meta.kind !== 'code') throw new Error(`${exFile} : une étape « code » n'est possible que dans un parcours de programmation`);
       const ext = meta.code.fileExtension;
       const opt = (name: string): string => (fs.existsSync(path.join(exDir, name)) ? read(path.join(exDir, name)) : '');
+      const step = ex.steps.find((st) => st.type === 'code');
+      const reserved = new Set([`starter.${ext}`, `solution.${ext}`, `tests.${ext}`]);
+      const files = fs
+        .readdirSync(exDir)
+        .filter((f) => f.endsWith(`.${ext}`) && !reserved.has(f))
+        .sort()
+        .map((name) => ({ name, content: read(path.join(exDir, name)) }));
+      if (files.length && step?.type === 'code' && step.mode !== 'module') {
+        throw new Error(`${exFile} : des modules fournis (${files.map((f) => f.name).join(', ')}) exigent « mode: module »`);
+      }
+      const isDom = step?.type === 'code' && step.mode === 'dom';
+      if (isDom && !fs.existsSync(path.join(exDir, 'page.html'))) throw new Error(`${exFile} : « mode: dom » exige un fichier page.html`);
       code = {
         starter: read(path.join(exDir, `starter.${ext}`)),
         solution: read(path.join(exDir, `solution.${ext}`)),
         tests: opt(`tests.${ext}`),
+        files,
+        page: isDom ? { html: read(path.join(exDir, 'page.html')), css: opt('style.css') } : null,
       };
     }
     exercise = {

@@ -1,0 +1,13 @@
+<h1>TaskFlow</h1>
+<form id="add-form">
+  <label for="title">Nouvelle tâche</label>
+  <input id="title" placeholder="Ex. : réviser le DOM" autocomplete="off">
+  <select id="priority" aria-label="Priorité">
+    <option value="1">Haute</option>
+    <option value="2" selected>Moyenne</option>
+    <option value="3">Basse</option>
+  </select>
+  <button type="submit">Ajouter</button>
+</form>
+<p id="error" role="alert"></p>
+<ul id="task-list"></ul>

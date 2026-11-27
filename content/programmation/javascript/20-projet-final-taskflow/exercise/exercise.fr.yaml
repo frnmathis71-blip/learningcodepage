@@ -1,0 +1,56 @@
+number: 20
+title: "TaskFlow, l'application complète"
+type: recap
+story: |
+  C'est le projet final : une vraie application TaskFlow, que vous pourriez
+  utiliser tous les jours. La page HTML est prête (`page.html`). Le squelette
+  du code est en place : à vous de le remplir, partie par partie.
+instructions: |
+  **Partie 1 — fonctions pures** (sans DOM), sur un tableau `tasks` de
+  `{ id, title, priority, done }`, qui renvoient un **nouveau** tableau :
+  `addTask(tasks, title, priority)` (id = plus grand + 1), `toggleTask(tasks, id)`,
+  `removeTask(tasks, id)`, `clearDone(tasks)`, `filterTasks(tasks, filter)`
+  (`"all"`, `"todo"`, `"done"`) et `statsText(tasks)` qui renvoie
+  `"1 / 3 terminée(s) (33 %)"` (`"0 / 0 terminée(s) (0 %)"` si vide).
+
+  **Partie 2 — `startApp()`** (appelée en bas du fichier) :
+
+  - charge les tâches depuis `localStorage` (clé `"taskflow:v2"`, `[]` si
+    absente ou abîmée) ; chaque modification est **enregistrée** ;
+  - `render()` affiche les tâches **du filtre actif** dans `#task-list`, une
+    par `<li data-id="…">` contenant
+    `<span class="title">[P1] Coder</span>` et `<button class="delete">✕</button>`,
+    avec la classe `done` si besoin, puis met à jour `#stats` ;
+  - formulaire `#add-form` : ajoute la tâche (titre nettoyé, priorité
+    numérique de `#priority`), ou affiche `"Le titre est obligatoire"` dans
+    `#error` ; vide le champ après un ajout ;
+  - clic sur `.delete` → supprime ; clic ailleurs sur un `<li>` → coche/décoche ;
+  - boutons `[data-filter]` → change le filtre, et seul le bouton actif a la
+    classe `active` ;
+  - `#clear-done` → supprime les tâches terminées.
+steps:
+  - type: code
+    mode: dom
+    timeoutMs: 4000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Reprenez vos fonctions de TaskFlow 1.0 (leçon 7) pour la partie 1.
+    `clearDone` : `tasks.filter((t) => !t.done)`.
+  - |
+    Dans `startApp`, écrivez une fonction `update(newTasks)` qui fait
+    `tasks = newTasks; save(); render();`, et appelez-la dans TOUS les écouteurs.
+  - |
+    Délégation dans la liste : testez d'abord le bouton,
+    `if (event.target.closest(".delete")) { update(removeTask(tasks, id)); return; }`,
+    puis le cochage. Pour les filtres : un écouteur sur chaque bouton
+    `document.querySelectorAll("[data-filter]")`, qui lit `button.dataset.filter`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  Toute l'application repose sur trois idées : un **état** (`tasks`,
+  `filter`), des **fonctions pures** qui calculent le nouvel état, et une
+  fonction **`update`** qui enregistre puis réaffiche **tout** avec `render()`.
+  Aucun écouteur ne modifie le DOM directement : l'affichage ne peut jamais
+  mentir. Félicitations, vous avez terminé le parcours JavaScript !

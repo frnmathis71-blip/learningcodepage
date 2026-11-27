@@ -1,0 +1,21 @@
+<h1>✅ TaskFlow</h1>
+<form id="add-form">
+  <input id="title" placeholder="Nouvelle tâche" aria-label="Titre de la tâche" autocomplete="off">
+  <select id="priority" aria-label="Priorité">
+    <option value="1">Haute</option>
+    <option value="2" selected>Moyenne</option>
+    <option value="3">Basse</option>
+  </select>
+  <button type="submit">Ajouter</button>
+</form>
+<p id="error" role="alert"></p>
+<nav class="filters" aria-label="Filtres">
+  <button type="button" data-filter="all" class="active">Toutes</button>
+  <button type="button" data-filter="todo">À faire</button>
+  <button type="button" data-filter="done">Terminées</button>
+</nav>
+<ul id="task-list"></ul>
+<footer>
+  <span id="stats"></span>
+  <button type="button" id="clear-done">Effacer les terminées</button>
+</footer>

@@ -1,0 +1,45 @@
+number: 18
+title: "Ajouter et cocher des tâches"
+type: exercise
+story: |
+  La page TaskFlow s'affiche, mais elle est immobile. Il faut maintenant que
+  l'utilisateur puisse **ajouter** une tâche avec le formulaire, et la
+  **cocher** d'un clic. La première version recharge la page à chaque ajout…
+  et oublie la priorité choisie.
+instructions: |
+  Complétez `setupApp()` (déjà appelée en bas du fichier) :
+
+  1. À l'envoi du formulaire `#add-form` (événement `submit`, **sans
+     rechargement**) :
+     - titre vide → `#error` affiche `"Le titre est obligatoire"`, rien n'est ajouté ;
+     - sinon : `#error` est vidé, la tâche `{ id, title, priority, done: false }`
+       est ajoutée (id = nombre de tâches + 1, priorité = valeur **numérique** de
+       `#priority`), la liste est réaffichée, et le champ `#title` est vidé.
+  2. Un **clic sur un `<li>`** de `#task-list` inverse `done` de cette tâche
+     (une seule écoute, sur la liste : délégation).
+  3. La fonction `render()` (fournie) affiche la liste. `setupApp()` renvoie
+     `{ getTasks }`, pour que les tests lisent l'état.
+steps:
+  - type: code
+    mode: dom
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `form.addEventListener("submit", (event) => { event.preventDefault(); … });`
+    Écouter `submit` (et non le clic du bouton) gère aussi la touche Entrée.
+  - |
+    La priorité : `Number(prioritySelect.value)`. Après l'ajout :
+    `titleInput.value = "";` puis `render();`.
+  - |
+    Délégation : `list.addEventListener("click", (event) => { const li = event.target.closest("li"); if (!li) return; const id = Number(li.dataset.id); … });`
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `preventDefault()` empêche le rechargement : sans lui, toute la page (et
+    l'état en mémoire) serait perdue à chaque ajout.
+  - Une seule écoute sur `#task-list` suffit pour tous les `<li>`, même ceux
+    créés plus tard par `render()`.
+  - Les données (`tasks`) vivent dans la closure de `setupApp` : seules ses
+    fonctions peuvent les modifier.

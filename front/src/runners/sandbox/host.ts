@@ -87,7 +87,7 @@ class SandboxHost {
     this.ready = null;
   }
 
-  async execute(code: string, timeoutMs: number): Promise<RunResult> {
+  async execute(code: Program, timeoutMs: number): Promise<RunResult> {
     await this.ensureIframe();
     const id = this.nextId++;
     return new Promise<RunResult>((resolve) => {
@@ -104,7 +104,57 @@ class SandboxHost {
 let host: SandboxHost | null = null;
 
 /** Exécute du JavaScript dans l'iframe isolée, avec un délai maximal. */
-export function executeInSandbox(code: string, timeoutMs: number): Promise<RunResult> {
+export function executeInSandbox(code: Program, timeoutMs: number): Promise<RunResult> {
   host ??= new SandboxHost();
   return host.execute(code, timeoutMs);
 }
+
+// ─── Mode DOM : une iframe VISIBLE par exécution ─────────────────────────────
+
+/** Programme exécutable : un seul script, ou des modules + points d'entrée. */
+export type Program = string | { modules: Record<string, string>; entries: string[] };
+
+/**
+ * Exécute le code dans une vraie page HTML (exercices DOM). Une NOUVELLE iframe
+ * est créée à chaque fois dans `container` : la page repart de zéro, et
+ * l'élève peut ensuite interagir avec le résultat (cliquer, taper…).
+ */
+export function executeInPage(container: HTMLElement, program: Program, html: string, css: string, timeoutMs: number): Promise<RunResult> {
+  container.replaceChildren();
+  const iframe = document.createElement('iframe');
+  // allow-forms : sans lui, le navigateur bloque l'envoi des formulaires AVANT
+  // même d'émettre l'événement « submit » (taper Entrée ne ferait rien).
+  // Sans risque : la CSP du bac à sable (form-action 'none') interdit tout
+  // envoi réel, et l'origine reste opaque (pas d'allow-same-origin).
+  iframe.setAttribute('sandbox', 'allow-scripts allow-forms');
+  iframe.title = 'Aperçu de la page';
+  iframe.className = 'page-preview';
+  iframe.src = SANDBOX_URL;
+  const logs: LogEntry[] = [];
+  const startedAt = performance.now();
+  return new Promise<RunResult>((resolve) => {
+    let done = false;
+    const finish = (r: Pick<RunResult, 'tests' | 'runtimeError' | 'timedOut'>): void => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('message', onMessage);
+      window.clearTimeout(watchdog);
+      resolve({ ...r, logs, durationMs: Math.round(performance.now() - startedAt) });
+    };
+    const onMessage = (e: MessageEvent<SandboxMessage>): void => {
+      if (e.source !== iframe.contentWindow) return;
+      const msg = e.data;
+      if (msg.type === 'ready') iframe.contentWindow!.postMessage({ type: 'run-dom', id: 1, code: program, html, css, timeoutMs }, '*');
+      else if (msg.type === 'log') logs.push({ level: msg.level, text: msg.text });
+      else finish({ tests: msg.tests, runtimeError: msg.runtimeError, timedOut: msg.timedOut });
+    };
+    // Chien de garde : si la page ne répond plus (gel complet), on la retire.
+    const watchdog = window.setTimeout(() => {
+      iframe.remove();
+      finish({ tests: [], timedOut: true });
+    }, timeoutMs + 3000);
+    window.addEventListener('message', onMessage);
+    container.appendChild(iframe);
+  });
+}
+

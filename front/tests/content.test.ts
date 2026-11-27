@@ -38,7 +38,14 @@ for (const track of allTracks(loadAllContent(contentDir))) {
         const step = exercise.steps.find((s) => s.type === 'code');
         if (step?.type !== 'code') continue;
         const runner = meta.code.runner as 'typescript' | 'javascript';
-        const spec = { tests: exercise.code.tests, validation: step.validation, timeoutMs: step.timeoutMs };
+        const spec = {
+          tests: exercise.code.tests,
+          validation: step.validation,
+          timeoutMs: step.timeoutMs,
+          mode: step.mode,
+          files: exercise.code.files,
+          page: exercise.code.page,
+        };
 
         test(`${summary.slug} : la solution est acceptée`, async () => {
           const report = await runTests(exercise.code!.solution, spec, runner);
