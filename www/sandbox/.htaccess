@@ -1,0 +1,10 @@
+# Iframe d'exécution du code des élèves : CSP dédiée, qui REMPLACE celle du site.
+#  - 'unsafe-eval'  : nécessaire pour exécuter le code compilé (new Function)
+#  - blob:          : le Worker d'exécution est créé à partir d'un Blob
+#  - connect-src 'none' : le code de l'élève ne peut faire AUCUNE requête réseau
+#  - frame-ancestors 'self' : seule notre propre page peut afficher cette iframe
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always unset Cross-Origin-Opener-Policy
+</IfModule>

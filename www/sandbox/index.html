@@ -1,0 +1,16 @@
+<!doctype html>
+<!--
+  Page chargée dans une <iframe sandbox="allow-scripts"> (SANS allow-same-origin).
+  Elle a donc une origine « opaque » : aucun accès aux cookies, au localStorage
+  ni au reste du site. Elle a sa propre CSP (voir .htaccess) : aucune requête
+  réseau n'est autorisée depuis le code de l'élève.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Exécution isolée</title>
+  </head>
+  <body>
+    <script src="runtime.js"></script>
+  </body>
+</html>

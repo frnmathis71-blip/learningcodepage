@@ -12,3 +12,4 @@ deploy/deploy.env
 .DS_Store
 *.log
 deploy/.build/
+# Note : www/ (site compilé) est VOLONTAIREMENT versionné pour le déploiement par git pull.
