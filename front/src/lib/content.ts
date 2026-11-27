@@ -11,6 +11,7 @@ export type {
   LessonData,
   LessonSummary,
   StepFile,
+  Stroke,
   TrackData,
   TrackMeta,
   WordData,

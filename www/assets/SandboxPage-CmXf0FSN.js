@@ -1,4 +1,4 @@
-import{f as e,i as t,l as n,m as r,n as i,u as a}from"./index-CoKpiCAS.js";import{i as o,n as s,o as c,r as l,t as u}from"./registry-BcE5G39D.js";var d=r(e(),1),f=t(),p={javascript:`// Bac à sable JavaScript : testez ce que vous voulez !
+import{f as e,i as t,l as n,m as r,n as i,u as a}from"./index-BI9bt0Ai.js";import{i as o,n as s,o as c,r as l,t as u}from"./registry-DYUU3GV1.js";var d=r(e(),1),f=t(),p={javascript:`// Bac à sable JavaScript : testez ce que vous voulez !
 const tasks = [
   { title: "Installer Node.js", done: true },
   { title: "Apprendre JavaScript", done: false },

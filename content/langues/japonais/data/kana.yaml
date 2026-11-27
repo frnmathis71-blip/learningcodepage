@@ -66,6 +66,7 @@ kana:
     order: 6
     strokes: 3
     similar: [ja.h.ya, ja.h.ki]
+    mnemonic: "Un katana qui tranche (le grand crochet), avec une étincelle à côté : « Ka ! »"
   - id: ja.h.ki
     char: き
     script: hiragana
@@ -75,6 +76,7 @@ kana:
     order: 7
     strokes: 4
     similar: [ja.h.sa, ja.h.chi, ja.h.ma]
+    mnemonic: "Une clé (« key » en anglais, ki) : deux dents horizontales et l'anneau en bas."
   - id: ja.h.ku
     char: く
     script: hiragana
@@ -84,6 +86,7 @@ kana:
     order: 8
     strokes: 1
     similar: [ja.h.he]
+    mnemonic: "Le bec ouvert d'un coucou, tourné vers la gauche : « Kou-kou ! » (ku se dit « kou »)."
   - id: ja.h.ke
     char: け
     script: hiragana
@@ -93,6 +96,7 @@ kana:
     order: 9
     strokes: 3
     similar: [ja.h.ha, ja.h.ho, ja.h.ni]
+    mnemonic: "Un képi suspendu à un portemanteau : la barre de gauche est le portemanteau, la croix est le képi → « ké »."
   - id: ja.h.ko
     char: こ
     script: hiragana
@@ -102,6 +106,7 @@ kana:
     order: 10
     strokes: 2
     similar: [ja.h.i, ja.h.ni]
+    mnemonic: "Deux traits l'un au-dessus de l'autre, comme les deux moitiés d'une noix de coco (ko) posées sur une table."
   - id: ja.h.sa
     char: さ
     script: hiragana

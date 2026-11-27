@@ -80,7 +80,8 @@ const generateSchema = z.object({
   ask: z.enum(['kana', 'romaji']).default('kana'),
   /** Nombre de questions. */
   count: z.number().int().positive().default(10),
-  /** Nombre de questions supplémentaires sur les éléments des leçons précédentes. */
+  /** Nombre de questions supplémentaires sur les éléments des leçons précédentes
+   *  (choisis en priorité parmi ceux que l'élève rate le plus). */
   review: z.number().int().min(0).default(0),
 });
 
@@ -120,6 +121,25 @@ export const stepSchema = z.discriminatedUnion('type', [
     title: z.string().optional(),
     questions: z.array(manualInputSchema).optional(),
     generate: generateSchema.optional(),
+  }),
+  z.object({
+    type: z.literal('trace'),
+    title: z.string().optional(),
+    /** guided : modèle en transparence ; free : case vide. */
+    mode: z.enum(['guided', 'free']),
+    items: z.array(z.string()).min(1),
+    /** Nombre de fois que chaque caractère est tracé. */
+    repeat: z.number().int().min(1).max(5).default(1),
+  }),
+  z.object({
+    /** Test de maîtrise : questions mélangées, seuil élevé, débloque la leçon suivante. */
+    type: z.literal('test'),
+    title: z.string().optional(),
+    items: z.array(z.string()).min(1),
+    count: z.number().int().positive().default(20),
+    /** Dont questions sur les leçons précédentes (pondérées par les erreurs). */
+    review: z.number().int().min(0).default(6),
+    passScore: z.number().min(0).max(1).default(0.9),
   }),
   z.object({
     type: z.literal('lecture'),
@@ -174,6 +194,15 @@ export const wordSchema = z.object({
 });
 
 export const kanaFileSchema = z.object({ kana: z.array(kanaSchema) });
+
+/** Un trait : chemin SVG + points échantillonnés (KanjiVG, boîte 109 × 109). */
+export const strokeSchema = z.object({ d: z.string(), points: z.array(z.tuple([z.number(), z.number()])) });
+export const traitsFileSchema = z.object({
+  source: z.string(),
+  license: z.string(),
+  viewBox: z.number(),
+  strokes: z.record(z.string(), z.array(strokeSchema)),
+});
 export const wordsFileSchema = z.object({ words: z.array(wordSchema) });
 
 export type CategoryMeta = z.infer<typeof categorySchema>;
@@ -183,3 +212,4 @@ export type ExerciseFile = z.infer<typeof exerciseFileSchema>;
 export type StepFile = z.infer<typeof stepSchema>;
 export type Kana = z.infer<typeof kanaSchema>;
 export type Word = z.infer<typeof wordSchema>;
+export type Stroke = z.infer<typeof strokeSchema>;

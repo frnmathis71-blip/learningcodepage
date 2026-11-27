@@ -9,7 +9,8 @@
  * Les questions sont tirées à chaque tentative : refaire un exercice ne
  * donne jamais exactement la même série.
  */
-import type { ExerciseData, Kana, StepFile, WordData } from '../lib/content';
+import type { ExerciseData, Kana, StepFile, Stroke, WordData } from '../lib/content';
+import type { ItemState } from '../lib/leitner';
 
 /** Fonction qui renvoie un nombre dans [0, 1[, comme Math.random. */
 export type Rng = () => number;
@@ -40,7 +41,22 @@ export interface InputQuestion {
   explanation?: string;
 }
 
-export type Question = ChoiceQuestion | InputQuestion;
+/** Dessiner un caractère (moteur de tracé). */
+export interface TraceQuestion {
+  kind: 'trace';
+  char: string;
+  romaji: string;
+  strokes: Stroke[];
+  /** Modèle affiché en transparence (découverte) ou case vide (tracé libre). */
+  guided: boolean;
+  itemId: string;
+  explanation?: string;
+}
+
+export type Question = ChoiceQuestion | InputQuestion | TraceQuestion;
+
+/** Statistiques de l'élève par élément (révision espacée), pour pondérer la révision. */
+export type ItemStats = Record<string, ItemState>;
 
 type Data = NonNullable<ExerciseData['data']>;
 
@@ -119,15 +135,44 @@ function itemsOf(ids: string[], data: Data): Kana[] {
   return ids.map((id) => byId.get(id)).filter((k): k is Kana => k !== undefined);
 }
 
-/** Éléments interrogés : ceux de l'étape + quelques-uns des leçons précédentes. */
-function targetsFor(gen: NonNullable<Extract<StepFile, { type: 'qcm' }>['generate']>, data: Data, rng: Rng): Kana[] {
-  const main = pickSequence(itemsOf(gen.items, data), gen.count, rng);
-  const review = gen.review > 0 ? pickSequence(itemsOf(data.reviewItems, data), gen.review, rng) : [];
-  // Les questions de révision sont réparties au hasard parmi les autres.
-  return review.length ? shuffle([...main, ...review], rng) : main;
+/**
+ * Poids d'un élément pour la révision : plus on le rate, plus il revient.
+ *   1 (base) + 4 × taux d'erreur + 1 s'il est à réviser aujourd'hui.
+ */
+export function reviewWeight(state: ItemState | undefined, now = Date.now()): number {
+  if (!state) return 1;
+  const errorRate = state.wrong / (state.correct + state.wrong || 1);
+  const due = new Date(state.due).getTime() <= now ? 1 : 0;
+  return 1 + 4 * errorRate + due;
 }
 
-export function buildQcm(step: Extract<StepFile, { type: 'qcm' }>, data: Data | null, rng: Rng): ChoiceQuestion[] {
+/** Tirage pondéré (avec remise, sans répéter deux fois de suite le même). */
+export function pickWeighted<T>(items: readonly T[], weight: (x: T) => number, count: number, rng: Rng): T[] {
+  const out: T[] = [];
+  if (items.length === 0) return out;
+  for (let n = 0; n < count; n++) {
+    const candidates = items.length > 1 ? items.filter((x) => x !== out[out.length - 1]) : items;
+    const total = candidates.reduce((sum, x) => sum + weight(x), 0);
+    let r = rng() * total;
+    const chosen = candidates.find((x) => (r -= weight(x)) < 0) ?? candidates[candidates.length - 1]!;
+    out.push(chosen);
+  }
+  return out;
+}
+
+/**
+ * Éléments interrogés : `count` sur ceux de l'étape + `review` sur les leçons
+ * précédentes, choisis en priorité parmi ceux que l'élève rate le plus.
+ */
+function targetsFor(items: string[], count: number, review: number, data: Data, rng: Rng, stats: ItemStats): Kana[] {
+  const main = pickSequence(itemsOf(items, data), count, rng);
+  const previous = itemsOf(data.reviewItems, data);
+  const extra = review > 0 ? pickWeighted(previous, (k) => reviewWeight(stats[k.id]), review, rng) : [];
+  // Les questions de révision sont réparties au hasard parmi les autres.
+  return extra.length ? shuffle([...main, ...extra], rng) : main;
+}
+
+export function buildQcm(step: Extract<StepFile, { type: 'qcm' }>, data: Data | null, rng: Rng, stats: ItemStats = {}): ChoiceQuestion[] {
   if (step.questions) {
     // Questions écrites à la main : on mélange l'ordre des questions ET des choix.
     return shuffle(step.questions, rng).map((q) => {
@@ -147,27 +192,40 @@ export function buildQcm(step: Extract<StepFile, { type: 'qcm' }>, data: Data | 
   if (!step.generate || !data) return [];
   const gen = step.generate;
   const pool = itemsOf(gen.items, data);
-  const askKana = gen.ask === 'kana';
-  // On affiche le caractère et on choisit la lecture, ou l'inverse.
+  return targetsFor(gen.items, gen.count, gen.review, data, rng, stats).map((target) => kanaChoice(target, gen.ask === 'kana', pool, data, rng));
+}
+
+/** Une question QCM sur un caractère : afficher le caractère (askKana) ou sa lecture. */
+function kanaChoice(target: Kana, askKana: boolean, pool: Kana[], data: Data, rng: Rng): ChoiceQuestion {
   const show = (k: Kana): string => (askKana ? k.romaji : k.char);
-  return targetsFor(gen, data, rng).map((target): ChoiceQuestion => {
-    const choices = shuffle([target, ...distractorsFor(target, pool, data.kana, show, 3, rng)], rng);
-    return {
-      kind: 'choice',
-      prompt: askKana ? target.char : target.romaji,
-      promptIsJapanese: askKana,
-      choices: choices.map(show),
-      choicesAreJapanese: !askKana,
-      answer: choices.indexOf(target),
-      itemId: target.id,
-      ...(target.mnemonic ? { explanation: target.mnemonic } : {}),
-    };
-  });
+  const choices = shuffle([target, ...distractorsFor(target, pool, data.kana, show, 3, rng)], rng);
+  return {
+    kind: 'choice',
+    prompt: askKana ? target.char : target.romaji,
+    promptIsJapanese: askKana,
+    choices: choices.map(show),
+    choicesAreJapanese: !askKana,
+    answer: choices.indexOf(target),
+    itemId: target.id,
+    ...(target.mnemonic ? { explanation: target.mnemonic } : {}),
+  };
+}
+
+function kanaInput(k: Kana): InputQuestion {
+  return {
+    kind: 'input',
+    prompt: k.char,
+    promptIsJapanese: true,
+    accept: acceptedReadings(k),
+    expected: k.romaji,
+    itemId: k.id,
+    ...(k.mnemonic ? { explanation: k.mnemonic } : {}),
+  };
 }
 
 // ─── Saisie ──────────────────────────────────────────────────────────────────
 
-export function buildInput(step: Extract<StepFile, { type: 'saisie' }>, data: Data | null, rng: Rng): InputQuestion[] {
+export function buildInput(step: Extract<StepFile, { type: 'saisie' }>, data: Data | null, rng: Rng, stats: ItemStats = {}): InputQuestion[] {
   if (step.questions) {
     return shuffle(step.questions, rng).map((q) => ({
       kind: 'input',
@@ -180,15 +238,51 @@ export function buildInput(step: Extract<StepFile, { type: 'saisie' }>, data: Da
     }));
   }
   if (!step.generate || !data) return [];
-  return targetsFor(step.generate, data, rng).map((k) => ({
-    kind: 'input',
-    prompt: k.char,
-    promptIsJapanese: true,
-    accept: acceptedReadings(k),
-    expected: k.romaji,
+  const gen = step.generate;
+  return targetsFor(gen.items, gen.count, gen.review, data, rng, stats).map(kanaInput);
+}
+
+// ─── Tracé ───────────────────────────────────────────────────────────────────
+
+/**
+ * Découverte guidée : chaque caractère `repeat` fois de suite, dans l'ordre de
+ * la leçon. Tracé libre : dans le désordre.
+ */
+export function buildTrace(step: Extract<StepFile, { type: 'trace' }>, data: Data | null, rng: Rng): TraceQuestion[] {
+  if (!data) return [];
+  const kana = itemsOf(step.items, data);
+  const ordered = step.mode === 'guided' ? kana.flatMap((k) => Array<Kana>(step.repeat).fill(k)) : pickSequence(kana, kana.length * step.repeat, rng);
+  return ordered.map((k) => ({
+    kind: 'trace',
+    char: k.char,
+    romaji: k.romaji,
+    strokes: data.traits[k.char] ?? [],
+    guided: step.mode === 'guided',
     itemId: k.id,
     ...(k.mnemonic ? { explanation: k.mnemonic } : {}),
   }));
+}
+
+// ─── Test de maîtrise ────────────────────────────────────────────────────────
+
+/**
+ * 20 questions (par défaut) mélangeant QCM caractère → romaji, QCM romaji →
+ * caractère et saisie, dont `review` sur les leçons précédentes (pondérées).
+ */
+export function buildTest(step: Extract<StepFile, { type: 'test' }>, data: Data | null, rng: Rng, stats: ItemStats = {}): Question[] {
+  if (!data) return [];
+  const pool = itemsOf(step.items, data);
+  const targets = targetsFor(step.items, step.count - step.review, step.review, data, rng, stats);
+  return targets.map((k, i) => {
+    switch (i % 3) {
+      case 0:
+        return kanaChoice(k, true, pool, data, rng);
+      case 1:
+        return kanaChoice(k, false, pool, data, rng);
+      default:
+        return kanaInput(k);
+    }
+  });
 }
 
 // ─── Lecture de mots ─────────────────────────────────────────────────────────
@@ -209,17 +303,34 @@ export function buildReading(step: Extract<StepFile, { type: 'lecture' }>, data:
 }
 
 /** Questions d'une étape, quel que soit son type (sauf « code »). */
-export function buildQuestions(step: StepFile, data: Data | null, rng: Rng = Math.random): Question[] {
+export function buildQuestions(step: StepFile, data: Data | null, rng: Rng = Math.random, stats: ItemStats = {}): Question[] {
   switch (step.type) {
     case 'qcm':
-      return buildQcm(step, data, rng);
+      return buildQcm(step, data, rng, stats);
     case 'saisie':
-      return buildInput(step, data, rng);
+      return buildInput(step, data, rng, stats);
     case 'lecture':
       return buildReading(step, data, rng);
+    case 'trace':
+      return buildTrace(step, data, rng);
+    case 'test':
+      return buildTest(step, data, rng, stats);
     case 'code':
       return [];
   }
+}
+
+/**
+ * Entraînement ciblé après un test raté : pour chaque caractère raté, un QCM
+ * caractère → romaji, un QCM inverse et une saisie.
+ */
+export function buildDrill(itemIds: string[], data: Data | null, rng: Rng = Math.random): Question[] {
+  if (!data) return [];
+  const kana = itemsOf([...new Set(itemIds)], data);
+  return shuffle(
+    kana.flatMap((k) => [kanaChoice(k, true, kana, data, rng), kanaChoice(k, false, kana, data, rng), kanaInput(k)]),
+    rng,
+  );
 }
 
 /** Une réponse tapée est-elle correcte ? */

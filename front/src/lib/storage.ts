@@ -54,9 +54,13 @@ export interface ExerciseState {
   hintsShown: number;
   solutionViewed: boolean;
   completedAt: string | null;
+  /** Exercices à étapes : meilleur score (0 à 1) par index d'étape terminée. */
+  steps: Record<number, number>;
+  /** Leçon déverrouillée à la main (sans avoir réussi les leçons requises). */
+  unlocked: boolean;
 }
 
-const EMPTY_STATE: ExerciseState = { attempts: 0, hintsShown: 0, solutionViewed: false, completedAt: null };
+const EMPTY_STATE: ExerciseState = { attempts: 0, hintsShown: 0, solutionViewed: false, completedAt: null, steps: {}, unlocked: false };
 const stateKey = (language: string, slug: string): string => `exercise:${language}/${slug}`;
 
 export const exerciseStore = {

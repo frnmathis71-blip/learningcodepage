@@ -38,7 +38,8 @@ export default function QuestionStep({ title, questions, onAnswer, onDone }: Pro
     if (feedback) continueRef.current?.focus();
   }, [feedback]);
 
-  if (!q) return null;
+  // Ce moteur ne joue que les QCM et les saisies (le tracé a son propre moteur).
+  if (!q || q.kind === 'trace') return null;
 
   const answer = (correct: boolean, given: string, expected: string): void => {
     setFeedback({ correct, given, expected });

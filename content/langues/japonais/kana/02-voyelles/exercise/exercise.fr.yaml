@@ -6,36 +6,57 @@ story: |
   prendre l'ascenseur… dont les boutons sont écrits en hiragana. Sur l'un
   d'eux : <span lang="ja">うえ</span>.
 
-  Pour ne pas finir au sous-sol, entraînez-vous à reconnaître les cinq
-  voyelles, puis lisez vos premiers mots.
+  Entraînez-vous sur les cinq voyelles, du plus facile au plus difficile.
+  Vous pouvez faire les étapes en plusieurs fois : votre progression est
+  enregistrée.
 instructions: |
-  Quatre étapes s'enchaînent : reconnaître les caractères, retrouver le bon
-  caractère, taper leur lecture, puis lire des mots. Il faut au moins 80 % de
-  bonnes réponses au total. Les questions changent à chaque tentative.
+  Le **test de maîtrise** final (au moins 90 %) valide la ligne et débloque
+  la leçon suivante.
 steps:
+  - type: trace
+    title: "Découverte : tracez chaque voyelle 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
+    repeat: 3
   - type: qcm
     title: "Quel est ce caractère ?"
-    generate:
-      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
-      ask: kana
-      count: 10
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o], ask: kana, count: 10 }
   - type: qcm
     title: "Trouvez le bon caractère"
-    generate:
-      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
-      ask: romaji
-      count: 5
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o], ask: romaji, count: 10 }
   - type: saisie
-    title: "Tapez la lecture"
-    generate:
-      items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
-      count: 5
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
   - type: lecture
     title: "Lisez ces mots"
-    words: [ue, ie, ai, ao, aoi, iie]
-    count: 5
+    words: [ue, ie, ai, ao, aoi, iie, ii, e]
+    count: 6
+  - type: qcm
+    title: "Mise en situation : à l'aéroport"
+    questions:
+      - prompt: "Dans l'ascenseur, vous appuyez sur le bouton うえ. Où allez-vous ?"
+        choices: ["En haut", "En bas", "À la sortie", "Au parking"]
+        answer: 0
+        explanation: "うえ (ue) signifie « en haut, dessus »."
+      - prompt: "À la douane, on vous demande si vous avez quelque chose à déclarer. Vous répondez いいえ. Vous avez dit…"
+        choices: ["Non", "Oui", "Merci", "Bonjour"]
+        answer: 0
+        explanation: "いいえ (iie) signifie « non »."
+      - prompt: "Sur une affiche, le mot あお est écrit à côté d'un ciel. Que signifie-t-il ?"
+        choices: ["Le bleu", "Le rouge", "La maison", "L'amour"]
+        answer: 0
+  - type: test
+    title: "Test de maîtrise : les voyelles"
+    items: [ja.h.a, ja.h.i, ja.h.u, ja.h.e, ja.h.o]
+    count: 20
+    review: 0
 hints:
   - "あ et お se ressemblent : お a un petit trait isolé en haut à droite."
+  - "Pour le tracé : de haut en bas, de gauche à droite. Le point ● indique où commencer."
   - "Pour taper la lecture d'un mot, tapez chaque syllabe à la suite : いえ → « ie »."
 solutionAfterAttempts: 2
 solutionNotes: |

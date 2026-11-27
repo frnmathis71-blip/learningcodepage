@@ -63,8 +63,10 @@ for (const track of allTracks(loadAllContent(contentDir))) {
             if (q.kind === 'choice') {
               expect(new Set(q.choices).size, `choix en double : ${q.choices.join(', ')}`).toBe(q.choices.length);
               expect(q.answer).toBeGreaterThanOrEqual(0);
-            } else {
+            } else if (q.kind === 'input') {
               expect(isAccepted(q, q.expected), `« ${q.expected} » devrait être accepté`).toBe(true);
+            } else {
+              expect(q.strokes.length, `pas de tracé pour ${q.char}`).toBeGreaterThan(0);
             }
           }
         });

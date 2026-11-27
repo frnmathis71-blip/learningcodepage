@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { RomajiToggle } from '../components/RomajiToggle';
 import { t } from '../i18n';
@@ -12,7 +13,18 @@ export function TrackPage({ track }: { track: TrackData }) {
   // Regroupement par chapitre, dans l'ordre des leçons.
   const chapters = new Map<string, LessonSummary[]>();
   for (const l of lessons) chapters.set(l.chapter, [...(chapters.get(l.chapter) ?? []), l]);
+  const [, refresh] = useState(0); // pour réafficher après un déverrouillage manuel
   const done = lessons.filter((l) => exerciseStore.get(meta.id, l.slug).completedAt).length;
+
+  /** Déblocage progressif : une leçon est ouverte si ses leçons requises sont
+   *  validées (test de maîtrise réussi), ou si on l'a déverrouillée à la main. */
+  const isCompleted = (slug: string): boolean => exerciseStore.get(meta.id, slug).completedAt !== null;
+  const isOpen = (l: LessonSummary): boolean => exerciseStore.get(meta.id, l.slug).unlocked || l.requires.every(isCompleted);
+  const unlock = (l: LessonSummary): void => {
+    if (!window.confirm(t('lock.confirm', { title: l.title }))) return;
+    exerciseStore.update(meta.id, l.slug, { unlocked: true });
+    refresh((n) => n + 1);
+  };
 
   return (
     <div className="page page-narrow">
@@ -30,7 +42,25 @@ export function TrackPage({ track }: { track: TrackData }) {
           <h2>{chapter}</h2>
           <ol className="lesson-list">
             {list.map((l) => {
-              const completed = exerciseStore.get(meta.id, l.slug).completedAt !== null;
+              const completed = isCompleted(l.slug);
+              if (!isOpen(l)) {
+                return (
+                  <li key={l.slug}>
+                    <div className="lesson-link lesson-locked">
+                      <span className="lesson-number" aria-hidden="true">
+                        🔒
+                      </span>
+                      <span className="lesson-title">
+                        {l.number}. {l.title}
+                        <span className="muted"> — {t('lock.reason')}</span>
+                      </span>
+                      <button type="button" className="button button-ghost" onClick={() => unlock(l)}>
+                        {t('lock.unlock')}
+                      </button>
+                    </div>
+                  </li>
+                );
+              }
               return (
                 <li key={l.slug}>
                   <Link to={`/${meta.id}/${l.slug}`} className="lesson-link">

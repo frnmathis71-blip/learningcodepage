@@ -48,3 +48,56 @@ words:
     kana: おい
     romaji: oi
     meaning: "neveu"
+  # ── Avec la ligne K ──
+  - id: aka
+    kana: あか
+    romaji: aka
+    meaning: "rouge (le rouge)"
+  - id: ike
+    kana: いけ
+    romaji: ike
+    meaning: "étang"
+  - id: kao
+    kana: かお
+    romaji: kao
+    meaning: "visage"
+  - id: koe
+    kana: こえ
+    romaji: koe
+    meaning: "voix"
+  - id: eki
+    kana: えき
+    romaji: eki
+    meaning: "gare"
+  - id: aki
+    kana: あき
+    romaji: aki
+    meaning: "automne"
+  - id: ika
+    kana: いか
+    romaji: ika
+    meaning: "calmar"
+  - id: koko
+    kana: ここ
+    romaji: koko
+    meaning: "ici"
+  - id: kiku
+    kana: きく
+    romaji: kiku
+    meaning: "écouter"
+  - id: iku
+    kana: いく
+    romaji: iku
+    meaning: "aller"
+  - id: kaku
+    kana: かく
+    romaji: kaku
+    meaning: "écrire"
+  - id: akai
+    kana: あかい
+    romaji: akai
+    meaning: "rouge (adjectif)"
+  - id: oka
+    kana: おか
+    romaji: oka
+    meaning: "colline"

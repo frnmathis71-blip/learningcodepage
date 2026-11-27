@@ -10,12 +10,14 @@ import { lazy } from 'react';
 import type { StepFile } from '../lib/content';
 
 const QuestionStep = lazy(() => import('./QuestionStep'));
+const TraceStep = lazy(() => import('./trace/TraceStep'));
 
 export const engines = {
   qcm: QuestionStep,
   saisie: QuestionStep,
   lecture: QuestionStep,
-  // trace: lazy(() => import('./trace/TraceStep')),       (étape 5)
+  test: QuestionStep,
+  trace: TraceStep,
   // association: lazy(() => import('./pairs/PairsStep')), (étape 5)
 } satisfies Partial<Record<StepFile['type'], unknown>>;
 
@@ -29,6 +31,10 @@ export function defaultStepTitle(step: StepFile): string {
       return 'Tapez la lecture';
     case 'lecture':
       return 'Lisez ces mots';
+    case 'trace':
+      return step.mode === 'guided' ? 'Tracez avec le modèle' : 'Tracez de mémoire';
+    case 'test':
+      return 'Test de maîtrise';
     case 'code':
       return 'Écrivez le code';
   }

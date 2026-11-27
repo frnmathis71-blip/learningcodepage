@@ -23,6 +23,8 @@
 | Cours JS 1 à 3, cours TS 1 (+ exercices, tests automatiques du contenu) | ✅ en ligne |
 | Déploiement : `git pull` en SSH, `.htaccess` (HTTPS, réécriture, CSP, cache) | ✅ en ligne |
 | Catégories, moteurs QCM/saisie/lecture, données des 46 hiragana, police japonaise, cours kana 1 et 2, Leitner local, page Crédits | ✅ étape 2 |
+| Moteur de tracé (KanjiVG, guidé/libre), animations des traits, test de maîtrise + entraînement ciblé, révision pondérée, étapes enregistrées, déblocage progressif, cours kana 3 (ligne K) | ✅ lot « moteurs de langue » 1/2 |
+| Tableau-poster + tableau à remplir, révision du jour, catégorie Évaluation, défi chronométré, paires, export/import, lignes S, T, N + récapitulatif 1 | ⏳ lot 2/2 |
 | Comptes, MySQL, révision espacée, tableau de bord, admin… | ⏳ étapes 3 et suivantes |
 
 ---
@@ -366,9 +368,8 @@ les données (`::kana`, `::trace`, `::son`, `::mots`) :
 |---|---|---|---|
 | 1 | Découverte guidée : tracer chaque caractère 3 fois, modèle en transparence | `trace` (mode guidé) | items de la ligne × 3 |
 | 2 | QCM caractère → romaji (nouvelle ligne seule) | `qcm` | `ask: kana` |
-| 3 | QCM romaji **ou son** → caractère | `qcm` | `ask: romaji` ou `ask: son` |
+| 3 | QCM romaji → caractère (pas de son : décision validée) | `qcm` | `ask: romaji` |
 | 4 | Saisie en romaji, dans le désordre (variantes acceptées) | `saisie` | `accept` |
-| 5 | Écoute : un son, retrouver le caractère | `audio` | fichiers audio |
 | 6 | Tracé libre, sans modèle (ordre et sens vérifiés) | `trace` (mode libre) | items de la ligne |
 | 7 | Révision cumulative : ~70 % nouvelle ligne, ~30 % lignes précédentes, **pondérée par les erreurs** | `qcm` + `saisie` | `review: weighted` |
 | 8 | Lecture de mots (nouvelle ligne + anciennes) | `lecture` | `mots.yaml` |

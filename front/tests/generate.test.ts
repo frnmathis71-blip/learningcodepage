@@ -45,7 +45,7 @@ describe('QCM', () => {
   test('4 choix distincts, la bonne réponse est au bon index', () => {
     const qs = buildQcm(
       { type: 'qcm', generate: { items: ['ja.h.a', 'ja.h.i'], ask: 'kana', count: 6, review: 0 } },
-      { kana, words: [], reviewItems: [] },
+      { kana, words: [], reviewItems: [], traits: {} },
       Math.random,
     );
     expect(qs).toHaveLength(6);

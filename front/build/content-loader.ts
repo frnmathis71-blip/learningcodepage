@@ -29,12 +29,14 @@ import {
   kanaFileSchema,
   lessonFrontMatterSchema,
   trackSchema,
+  traitsFileSchema,
   wordsFileSchema,
   type CategoryMeta,
   type ExerciseFile,
   type Kana,
   type LessonFrontMatter,
   type StepFile,
+  type Stroke,
   type TrackFile,
   type Word,
 } from './content-schema.ts';
@@ -49,7 +51,7 @@ hljs.registerLanguage('php', php);
 
 // ─── Types produits (utilisés aussi par le front, en import de type) ─────────
 
-export type { Kana, StepFile } from './content-schema.ts';
+export type { Kana, StepFile, Stroke } from './content-schema.ts';
 
 /** Un mot, avec la liste des caractères qu'il utilise (calculée). */
 export interface WordData extends Word {
@@ -82,7 +84,14 @@ export interface ExerciseData {
   /** Fichiers de l'étape « code » (programmation). */
   code: { starter: string; solution: string; tests: string } | null;
   /** Données de langue embarquées (pour générer les questions dans le navigateur). */
-  data: { kana: Kana[]; words: WordData[]; reviewItems: string[] } | null;
+  data: {
+    kana: Kana[];
+    words: WordData[];
+    /** Éléments des leçons précédentes (questions de révision). */
+    reviewItems: string[];
+    /** Tracés (KanjiVG) des caractères à dessiner dans cet exercice, par caractère. */
+    traits: Record<string, Stroke[]>;
+  } | null;
 }
 
 export interface LessonData {
@@ -195,6 +204,8 @@ export interface LangueData {
   kanaByChar: Map<string, Kana>;
   words: WordData[];
   wordsById: Map<string, WordData>;
+  /** Tracés par caractère (traits.json, facultatif). */
+  traits: Record<string, Stroke[]>;
 }
 
 const dataCache = new Map<string, LangueData>();
@@ -220,7 +231,13 @@ export function loadLangueData(dataDir: string): LangueData {
     });
     return { ...w, chars };
   });
-  const result = { kana, kanaById, kanaByChar, words, wordsById: new Map(words.map((w) => [w.id, w])) };
+  const traitsFile = path.join(dataDir, 'traits.json');
+  const traits = fs.existsSync(traitsFile) ? parseWith(traitsFileSchema, JSON.parse(read(traitsFile)), traitsFile).strokes : {};
+  for (const k of kana) {
+    const t = traits[k.char];
+    if (t && t.length !== k.strokes) throw new Error(`${kanaFile} : ${k.id} a ${k.strokes} traits, mais ${t.length} dans traits.json`);
+  }
+  const result = { kana, kanaById, kanaByChar, words, wordsById: new Map(words.map((w) => [w.id, w])), traits };
   dataCache.set(dataDir, result);
   return result;
 }
@@ -238,6 +255,7 @@ function applyDirectives(md: string, data: LangueData | null, file: string): str
         if (!k) throw new Error(`${file} : ::kana cite un caractère inconnu : ${id}`);
         return (
           `<figure class="kana-card"><div class="kana-char" lang="ja">${k.char}</div>` +
+          strokeAnimationSvg(data.traits[k.char], k.char) +
           `<figcaption><span class="romaji">${escapeHtml(k.romaji)}</span>` +
           `<span class="kana-strokes">${k.strokes} trait${k.strokes > 1 ? 's' : ''}</span></figcaption>` +
           (k.mnemonic ? `<p class="kana-mnemonic">${escapeHtml(k.mnemonic)}</p>` : '') +
@@ -253,6 +271,30 @@ function applyDirectives(md: string, data: LangueData | null, file: string): str
     });
     return `\n<table class="word-table"><thead><tr><th>Mot</th><th>Lecture</th><th>Sens</th></tr></thead><tbody>${rows.join('')}</tbody></table>\n`;
   });
+}
+
+/**
+ * Animation de l'ordre des traits, SANS JavaScript : chaque trait est un
+ * <path pathLength="1"> dont le CSS anime le « pointillé » (stroke-dashoffset)
+ * de 1 à 0, avec un délai croissant. Un clic rejoue l'animation (LessonPage).
+ * Les numéros indiquent l'ordre, placés au début de chaque trait.
+ */
+function strokeAnimationSvg(strokes: Stroke[] | undefined, char: string): string {
+  if (!strokes?.length) return '';
+  const paths = strokes
+    .map((s, i) => `<path class="stroke" d="${s.d}" pathLength="1" style="animation-delay:${(i * 0.8).toFixed(1)}s"/>`)
+    .join('');
+  const numbers = strokes
+    .map((s, i) => {
+      const [x, y] = s.points[0]!;
+      return `<text x="${(x - 5).toFixed(1)}" y="${(y - 3).toFixed(1)}">${i + 1}</text>`;
+    })
+    .join('');
+  return (
+    `<button type="button" class="stroke-anim" aria-label="Rejouer l'ordre des traits de ${char}" title="Rejouer l'animation">` +
+    `<svg viewBox="0 0 109 109" aria-hidden="true"><g class="stroke-model">${strokes.map((s) => `<path d="${s.d}"/>`).join('')}</g>` +
+    `<g class="stroke-draw">${paths}</g><g class="stroke-numbers">${numbers}</g></svg></button>`
+  );
 }
 
 // ─── Catégories et parcours ──────────────────────────────────────────────────
@@ -345,7 +387,14 @@ export function loadLesson(contentDir: string, trackId: string, slug: string): L
       code,
       // Toutes les données du module (quelques Ko) : le générateur de questions
       // a besoin des caractères « ressemblants » et des leçons précédentes.
-      data: data ? { kana: data.kana, words: data.words, reviewItems: previousItems(contentDir, trackId, slug) } : null,
+      data: data
+        ? {
+            kana: data.kana,
+            words: data.words,
+            reviewItems: previousItems(contentDir, trackId, slug),
+            traits: tracesFor(ex.steps, data),
+          }
+        : null,
     };
   }
 
@@ -363,6 +412,19 @@ export function loadLesson(contentDir: string, trackId: string, slug: string): L
   };
 }
 
+/** Tracés des caractères à dessiner dans les étapes « trace » (seulement ceux-là). */
+function tracesFor(steps: StepFile[], data: LangueData): Record<string, Stroke[]> {
+  const out: Record<string, Stroke[]> = {};
+  for (const s of steps) {
+    if (s.type !== 'trace') continue;
+    for (const id of s.items) {
+      const ch = data.kanaById.get(id)!.char;
+      out[ch] = data.traits[ch]!;
+    }
+  }
+  return out;
+}
+
 /** Vérifie que les étapes ne citent que des éléments et des mots existants. */
 function checkSteps(steps: StepFile[], meta: TrackMeta, data: LangueData | null, file: string): void {
   steps.forEach((step, i) => {
@@ -377,6 +439,14 @@ function checkSteps(steps: StepFile[], meta: TrackMeta, data: LangueData | null,
         step.questions?.forEach((q, j) => {
           if (q.answer >= q.choices.length) throw new Error(`${where}, question ${j + 1} : « answer » dépasse le nombre de choix`);
         });
+      }
+    }
+    if (step.type === 'trace' || step.type === 'test') {
+      if (!data) throw new Error(`${where} : « ${step.type} » n'existe que dans un parcours de langue`);
+      for (const id of step.items) {
+        const k = data.kanaById.get(id);
+        if (!k) throw new Error(`${where} : élément inconnu : ${id}`);
+        if (step.type === 'trace' && !data.traits[k.char]) throw new Error(`${where} : pas de tracé pour ${k.char} (lancez scripts/import-kanjivg.mjs)`);
       }
     }
     if (step.type === 'lecture') {

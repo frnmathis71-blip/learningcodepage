@@ -1,0 +1,70 @@
+number: 3
+title: "Direction la gare"
+type: exercise
+story: |
+  Sorti de l'aéroport, vous cherchez le train pour Tokyo. Partout, des
+  panneaux indiquent <span lang="ja">えき</span>… Avec la ligne K, vous
+  allez pouvoir les lire !
+
+  Les étapes vont du plus facile au plus difficile. La révision mélange
+  aussi les voyelles, en insistant sur celles que vous ratez le plus.
+instructions: |
+  Le **test de maîtrise** final (au moins 90 %) valide la ligne K et
+  débloque la ligne suivante.
+steps:
+  - type: trace
+    title: "Découverte : tracez chaque caractère 3 fois, avec le modèle"
+    mode: guided
+    items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko]
+    repeat: 3
+  - type: qcm
+    title: "Quel est ce caractère ? (ligne K)"
+    generate: { items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko], ask: kana, count: 10 }
+  - type: qcm
+    title: "Trouvez le bon caractère"
+    generate: { items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko], ask: romaji, count: 10 }
+  - type: saisie
+    title: "Tapez la lecture, dans le désordre"
+    generate: { items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko], count: 10 }
+  - type: trace
+    title: "Tracé libre, sans modèle"
+    mode: free
+    items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko]
+  - type: saisie
+    title: "Révision : ligne K + voyelles"
+    generate: { items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko], count: 10, review: 4 }
+  - type: lecture
+    title: "Lisez ces mots"
+    words: [eki, koko, aka, kao, koe, ike, aki, ika, kiku, iku, kaku, akai, oka]
+    count: 8
+  - type: qcm
+    title: "Mise en situation : à la sortie de l'aéroport"
+    questions:
+      - prompt: "Une flèche indique えき. Où mène-t-elle ?"
+        choices: ["À la gare", "Aux toilettes", "À la sortie", "Au restaurant"]
+        answer: 0
+        explanation: "えき (eki) signifie « gare »."
+      - prompt: "Sur le plan, un point rouge porte l'inscription ここ. Qu'est-ce que ça veut dire ?"
+        choices: ["Vous êtes ici", "Entrée", "Danger", "Fermé"]
+        answer: 0
+        explanation: "ここ (koko) signifie « ici »."
+      - prompt: "Au kiosque, on vous propose un sandwich au いか. C'est…"
+        choices: ["du calmar", "du poulet", "du fromage", "de la salade"]
+        answer: 0
+      - prompt: "Comment se lit le panneau あか ?"
+        choices: ["aka", "ako", "oka", "aki"]
+        answer: 0
+        explanation: "あ (a) + か (ka) = aka, « rouge »."
+  - type: test
+    title: "Test de maîtrise : la ligne K"
+    items: [ja.h.ka, ja.h.ki, ja.h.ku, ja.h.ke, ja.h.ko]
+    count: 20
+    review: 6
+hints:
+  - "こ est couché (2 traits horizontaux), い est debout (2 traits verticaux)."
+  - "き a deux traits horizontaux ; く est un simple « < »."
+  - "け : la barre à gauche, puis la croix à droite (le képi sur le portemanteau)."
+solutionAfterAttempts: 2
+solutionNotes: |
+  La ligne K suit exactement les voyelles : **ka, ki, ku, ke, ko**. Et
+  maintenant, vous savez lire <span lang="ja">えき</span> : direction la gare !

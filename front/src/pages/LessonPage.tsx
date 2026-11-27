@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { RomajiToggle } from '../components/RomajiToggle';
 import { t } from '../i18n';
@@ -31,8 +31,9 @@ export function LessonPage({ track, slug }: { track: TrackData; slug: string }) 
           <RomajiToggle />
         </div>
       )}
-      {/* HTML généré au build depuis le Markdown de /content (contenu de confiance). */}
-      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      {/* HTML généré au build depuis le Markdown de /content (contenu de confiance).
+          Un clic sur une animation de traits la rejoue. */}
+      <div className="prose" onClick={replayStrokes} dangerouslySetInnerHTML={{ __html: html }} />
       {exercise && (
         <div className="lesson-next">
           <Link className="button button-primary" to={`/${trackId}/${slug}/exercice`}>
@@ -43,3 +44,11 @@ export function LessonPage({ track, slug }: { track: TrackData; slug: string }) 
     </article>
   );
 }
+
+/** Rejoue l'animation CSS des traits : on remplace le SVG par une copie, ce qui relance l'animation. */
+function replayStrokes(e: MouseEvent<HTMLDivElement>): void {
+  const button = (e.target as Element).closest('.stroke-anim');
+  const svg = button?.querySelector('svg');
+  if (svg) svg.replaceWith(svg.cloneNode(true));
+}
+
