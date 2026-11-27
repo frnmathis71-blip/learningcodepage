@@ -1,0 +1,42 @@
+number: 10
+title: "Des tâches bien écrites"
+type: exercise
+story: |
+  TaskFlow s'enrichit : chaque tâche aura une adresse web lisible, des
+  mots-clés `#travail`, et l'utilisateur pourra taper une durée comme `1h30`.
+  Il faut des outils pour traiter tout ce texte.
+instructions: |
+  1. `slugify(title)` : `"Réviser le JavaScript !"` → `"reviser-le-javascript"`
+     (minuscules, sans accents, mots séparés par **un seul** tiret, aucun autre
+     caractère, pas de tiret au début ni à la fin).
+  2. `extractTags(text)` : `"Lire #travail et #urgent"` → `["travail", "urgent"]`
+     (sans le `#`) ; `[]` s'il n'y en a pas.
+  3. `truncate(text, max)` : si le texte dépasse `max` caractères, le couper
+     à `max - 1` caractères et ajouter `"…"` (le total fait donc `max`) ;
+     sinon le renvoyer tel quel.
+  4. `parseDuration(text)` : `"1h30"` → `90`, `"2h"` → `120`, `"45min"` → `45`,
+     `"1h05"` → `65`. Tout autre format → `null`.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `slugify` : `normalize("NFD")`, retirer les accents (`/[̀-ͯ]/g`),
+    `toLowerCase()`, remplacer tout ce qui n'est pas `[a-z0-9]` par `-` avec
+    `/[^a-z0-9]+/g`, puis enlever les tirets au bord avec `/^-|-$/g`.
+  - |
+    `extractTags` : `text.match(/#(\w+)/g)` renvoie `["#travail", "#urgent"]`
+    ou `null`. Utilisez `?? []` puis `map((t) => t.slice(1))`.
+  - |
+    `parseDuration` : essayez `/^(\d+)h(\d*)$/` (heures + minutes facultatives),
+    puis `/^(\d+)min$/`. `Number("")` vaut 0, et `Number("05")` vaut 5.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `[^a-z0-9]+` : le `^` **à l'intérieur** des crochets signifie « tout sauf ».
+    Le `+` regroupe plusieurs caractères interdits en un seul tiret.
+  - `match` avec `g` renvoie `null` quand il n'y a rien : `?? []` évite une erreur.
+  - Dans `parseDuration`, les groupes `( )` récupèrent les heures et les minutes ;
+    `^` et `$` refusent tout ce qui dépasse (« 1h30abc »).

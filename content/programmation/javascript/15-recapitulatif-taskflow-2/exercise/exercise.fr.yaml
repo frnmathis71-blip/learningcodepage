@@ -1,0 +1,50 @@
+number: 15
+title: "TaskFlow 2.0"
+type: recap
+story: |
+  TaskFlow 2.0 est prête à être branchée sur un vrai serveur. Toute la logique
+  tient dans une classe, `TaskStore`. Le faux serveur `createMemoryApi` (en
+  bas du fichier, à ne pas modifier) simule l'API.
+instructions: |
+  Écrivez la classe `ValidationError` (comme à la leçon 9) et la classe
+  `TaskStore` :
+
+  - `constructor(api)` : garde l'`api` et démarre avec une liste vide, dans un
+    champ **privé** `#tasks`.
+  - `async load()` : `this.#tasks = await api.get()` ; renvoie le nombre de
+    tâches chargées.
+  - `async save()` : appelle `await api.put(tâches)`.
+  - `add(title, priority = 2)` : titre nettoyé ; `ValidationError("Le titre est obligatoire")`
+    s'il est vide ; `ValidationError("Cette tâche existe déjà")` si une tâche a
+    déjà ce titre (sans tenir compte des majuscules) ; sinon ajoute
+    `{ id, title, priority, done: false }` (id = plus grand + 1) et **renvoie**
+    la tâche.
+  - `toggle(id)` et `remove(id)` ; les deux lèvent `Error("Tâche introuvable")`
+    si l'id n'existe pas.
+  - `search(text)` : les tâches dont le titre contient le texte (sans tenir
+    compte des majuscules ni des espaces autour).
+  - getter `all` : une **copie** du tableau des tâches.
+  - getter `stats` : `{ total, done, percent }` (percent arrondi, 0 si vide).
+steps:
+  - type: code
+    timeoutMs: 4000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Squelette : `class TaskStore { #api; #tasks = []; constructor(api) { this.#api = api; } … }`.
+    Les méthodes `load` et `save` sont précédées de `async`.
+  - |
+    Doublon : `this.#tasks.some((t) => t.title.toLowerCase() === clean.toLowerCase())`.
+    Tâche introuvable : `const task = this.#tasks.find((t) => t.id === id); if (!task) throw new Error("Tâche introuvable");`.
+  - |
+    `get all() { return [...this.#tasks]; }` : on renvoie une copie pour que
+    personne ne modifie la liste privée de l'extérieur.
+solutionAfterAttempts: 3
+solutionNotes: |
+  Vous avez assemblé une vraie couche « métier » : données privées, règles de
+  validation, erreurs explicites, stockage asynchrone injecté. C'est exactement
+  ce que fera votre site quand l'API PHP sera prête. Prochaine étape :
+  l'**interface** (le DOM), puis le passage à **TypeScript**, qui vérifiera
+  automatiquement la forme de chaque tâche.

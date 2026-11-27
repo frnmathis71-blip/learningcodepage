@@ -1,0 +1,49 @@
+number: 14
+title: "TaskFlow se connecte à son API"
+type: exercise
+story: |
+  TaskFlow ne garde plus ses tâches en mémoire : elles viennent maintenant
+  d'une **API** (comme celle que vous écrirez en PHP). Le serveur est parfois
+  lent, parfois en panne. Votre code doit le supporter.
+
+  Les fonctions reçoivent `fetchFn` en paramètre (injection de dépendance) :
+  en bas du fichier, `fakeFetch` simule le serveur pour la démonstration.
+instructions: |
+  Toutes les fonctions sont `async`.
+
+  1. `loadTasks(fetchFn)` appelle `fetchFn("/api/tasks")`. Si la réponse n'est
+     pas `ok`, lève `Error("Erreur HTTP " + status)` (par exemple
+     `"Erreur HTTP 500"`) ; sinon renvoie le JSON lu avec `response.json()`.
+  2. `loadTodoTitles(fetchFn)` renvoie les **titres** des tâches non terminées
+     (en réutilisant `loadTasks`).
+  3. `loadDashboard(fetchFn)` charge **en parallèle** `"/api/tasks"` (via
+     `loadTasks`) et `"/api/user"` (même vérification), et renvoie
+     `{ user: <nom de l'utilisateur>, count: <nombre de tâches> }`.
+  4. `loadWithRetry(fetchFn, attempts)` appelle `loadTasks` et, en cas
+     d'erreur, **réessaie** jusqu'à `attempts` fois au total. Si toutes les
+     tentatives échouent, elle relance la **dernière** erreur.
+steps:
+  - type: code
+    timeoutMs: 4000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `loadTasks` : `const response = await fetchFn("/api/tasks");`, puis
+    `if (!response.ok) throw new Error("Erreur HTTP " + response.status);`
+    et `return response.json();`.
+  - |
+    `loadDashboard` : `const [tasks, user] = await Promise.all([loadTasks(fetchFn), loadUser(fetchFn)]);`
+    en écrivant une petite fonction `loadUser` sur le modèle de `loadTasks`.
+  - |
+    `loadWithRetry` : une boucle `for` de 1 à `attempts` ; dans un `try`,
+    `return await loadTasks(fetchFn);` ; dans le `catch`, mémorisez l'erreur.
+    Après la boucle : `throw lastError;`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `response.ok` est indispensable : `fetch` ne lève pas d'erreur sur un 500.
+  - `Promise.all` lance les deux requêtes en même temps : le tableau de bord
+    s'affiche deux fois plus vite qu'avec deux `await` successifs.
+  - `return await` dans le `try` est important : sans `await`, l'erreur de la
+    promesse échapperait au `catch` de cette tentative.

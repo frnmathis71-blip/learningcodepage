@@ -1,0 +1,43 @@
+number: 9
+title: "Des saisies qui ne cassent plus rien"
+type: exercise
+story: |
+  Un utilisateur a ajouté une tâche de 300 caractères, un autre une tâche vide,
+  et un fichier de sauvegarde abîmé a fait planter TaskFlow au démarrage. Il
+  est temps de rendre l'application **robuste**.
+instructions: |
+  1. Créez une classe `ValidationError` qui hérite d'`Error`, avec
+     `this.name = "ValidationError"`.
+  2. `validateTitle(title)` renvoie le titre nettoyé (`trim()`), mais **lève**
+     une `ValidationError` :
+     - `"Le titre est obligatoire"` s'il est vide ;
+     - `"Le titre ne doit pas dépasser 50 caractères"` s'il est trop long.
+  3. `parseTasks(json)` renvoie le tableau lu avec `JSON.parse`, ou un
+     tableau **vide** si le JSON est invalide (sans planter).
+  4. `tryAddTask(tasks, title)` ne lève jamais d'erreur. Elle renvoie :
+     - `{ ok: true, tasks: [...tasks, title nettoyé] }` si le titre est valide ;
+     - `{ ok: false, tasks, error: "message" }` pour une `ValidationError` ;
+     - et **relance** toute autre erreur (ce serait un bug).
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `class ValidationError extends Error { constructor(message) { super(message); this.name = "ValidationError"; } }`
+  - |
+    `parseTasks` : `try { return JSON.parse(json); } catch (error) { return []; }`.
+  - |
+    `tryAddTask` : appelez `validateTitle` dans un `try`. Dans le `catch`,
+    `if (error instanceof ValidationError) return { ok: false, tasks, error: error.message };`
+    sinon `throw error;`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `validateTitle` **signale** le problème (throw) ; `tryAddTask` le
+    **traite** (catch) et le transforme en résultat `{ ok, error }` facile à
+    afficher dans l'interface.
+  - Relancer les erreurs inconnues évite de cacher de vrais bugs.
+  - `parseTasks` illustre une erreur « venue du langage » : `JSON.parse` lève
+    une `SyntaxError` sur un texte invalide.

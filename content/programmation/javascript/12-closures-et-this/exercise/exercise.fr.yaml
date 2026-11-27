@@ -1,0 +1,46 @@
+number: 12
+title: "Le minuteur Pomodoro"
+type: exercise
+story: |
+  TaskFlow ajoute un **minuteur Pomodoro** (25 minutes de travail, puis une
+  pause). Le code utilise des closures et `this`… et le minuteur ne compte
+  rien du tout : `this` s'est perdu en route.
+instructions: |
+  1. `createCounter(start = 0)` renvoie un objet `{ increment, decrement, value }`
+     où `increment()` et `decrement()` modifient un compteur **privé**, et
+     `value()` renvoie sa valeur.
+  2. `createIdGenerator(prefix)` renvoie une fonction qui produit `"T-1"`,
+     `"T-2"`… (chaque générateur a sa propre numérotation).
+  3. `once(fn)` renvoie une fonction qui appelle `fn` **la première fois
+     seulement** et renvoie son résultat ; les appels suivants renvoient ce
+     même premier résultat sans rappeler `fn`.
+  4. Corrigez l'objet `pomodoro` : `addMinutes([5, 10])` doit ajouter 15 à
+     `pomodoro.minutes`, et `getTicker()` doit renvoyer une fonction qui, même
+     **détachée** de l'objet, ajoute 1 minute à `pomodoro`.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `createCounter` : `let count = start;` puis
+    `return { increment: () => { count++; }, decrement: () => { count--; }, value: () => count };`.
+  - |
+    `once` : gardez deux variables dans la closure, `let called = false; let result;`.
+    À l'appel : si `!called`, on appelle `fn(...args)`, on mémorise le résultat
+    et on passe `called` à `true`. Dans tous les cas, on renvoie `result`.
+  - |
+    Dans `addMinutes`, remplacez `function (m) { … }` par une fonction fléchée
+    `(m) => { this.minutes += m; }`. Dans `getTicker`, renvoyez
+    `this.tick.bind(this)` (ou `() => this.tick()`).
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Les compteurs vivent dans la **closure** : impossible de les modifier
+    autrement que par les fonctions renvoyées.
+  - `function (m) { this.minutes += m }` dans `forEach` : `this` est
+    `undefined` (ce n'est pas un appel « objet.méthode() »). La fonction
+    fléchée reprend le `this` de `addMinutes`.
+  - `bind(this)` fixe définitivement le `this` : la fonction peut être
+    détachée, passée à `setTimeout`, à un bouton…

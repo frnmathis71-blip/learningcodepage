@@ -1,0 +1,46 @@
+number: 13
+title: "Des rappels qui arrivent à l'heure"
+type: exercise
+story: |
+  TaskFlow va envoyer des **rappels** (« Ta pause est finie ! ») et charger
+  plusieurs listes en même temps. Il faut des outils asynchrones fiables, y
+  compris pour abandonner une opération trop lente.
+instructions: |
+  1. `wait(ms)` renvoie une promesse **tenue** après `ms` millisecondes (sa
+     valeur n'a pas d'importance).
+  2. `remind(message, ms)` renvoie une promesse tenue après `ms`
+     millisecondes avec la valeur `"⏰ " + message`.
+  3. `withTimeout(promise, ms)` renvoie une promesse qui donne le résultat de
+     `promise`, **sauf** si elle met plus de `ms` millisecondes : dans ce cas,
+     elle est **rompue** avec une `Error("Délai dépassé")`.
+  4. `loadAll(loaders)` reçoit un tableau de **fonctions** qui renvoient
+     chacune une promesse ; elle les lance **toutes en même temps** et renvoie
+     une promesse tenue avec le tableau des résultats, dans l'ordre.
+  5. `countdown(n)` renvoie une promesse tenue avec le tableau
+     `[n, n-1, …, 1]`, en ajoutant un nombre toutes les 10 ms (avec `then`).
+steps:
+  - type: code
+    timeoutMs: 4000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `wait` : `return new Promise((resolve) => setTimeout(resolve, ms));`.
+    `remind` : `return wait(ms).then(() => "⏰ " + message);`.
+  - |
+    `withTimeout` : faites la course entre la promesse et une promesse qui
+    échoue au bout de `ms` :
+    `Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("Délai dépassé")), ms))])`.
+  - |
+    `loadAll` : `Promise.all(loaders.map((load) => load()))`. `countdown` :
+    commencez avec `let chain = Promise.resolve([]);` puis, pour i de n à 1,
+    `chain = chain.then((list) => wait(10).then(() => [...list, i]));`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `then` renvoie une nouvelle promesse : on construit une **chaîne**
+    d'étapes qui s'exécutent l'une après l'autre (countdown).
+  - `Promise.race` sert à mettre un **délai maximal** sur n'importe quelle
+    opération ; `Promise.all` lance tout en parallèle.
+  - `loaders.map((load) => load())` **appelle** chaque fonction : c'est à ce
+    moment que les opérations démarrent, toutes ensemble.

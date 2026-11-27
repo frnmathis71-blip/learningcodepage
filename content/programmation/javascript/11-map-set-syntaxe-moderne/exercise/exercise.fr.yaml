@@ -1,0 +1,46 @@
+number: 11
+title: "Des données qui arrivent incomplètes"
+type: exercise
+story: |
+  TaskFlow reçoit maintenant des tâches d'autres applications. Problème :
+  certaines n'ont pas de mots-clés, d'autres pas de responsable, et les
+  mots-clés sont parfois en double. Les vieilles fonctions plantent sur ces
+  données incomplètes.
+instructions: |
+  Une tâche ressemble à `{ title, priority, tags, owner }`, mais `tags` et
+  `owner` peuvent **manquer** (ou valoir `null`).
+
+  1. `uniqueTags(tasks)` renvoie tous les mots-clés de toutes les tâches,
+     **sans doublon**, dans l'ordre d'apparition (`[]` si aucun).
+  2. `groupByPriority(tasks)` renvoie une **`Map`** : priorité → tableau des
+     titres, par exemple `Map { 1 => ["Coder"], 2 => ["Lire", "Courir"] }`.
+  3. `ownerName(task)` renvoie `task.owner.name`, ou `"Personne"` si le
+     responsable ou son nom manque. Sans `if`.
+  4. `average(...numbers)` renvoie la moyenne de tous ses arguments, ou `0`
+     s'il n'y en a aucun.
+  5. `createSettings(options)` renvoie `{ theme, lang, pageSize }` avec les
+     valeurs par défaut `"clair"`, `"fr"` et `20`, et doit fonctionner même
+     appelée **sans argument**.
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    `uniqueTags` : `tasks.flatMap((t) => t.tags ?? [])` met tous les mots-clés
+    dans un seul tableau, puis `[...new Set(...)]` retire les doublons.
+  - |
+    `groupByPriority` : `const groups = new Map();` puis, pour chaque tâche,
+    `groups.set(p, [...(groups.get(p) ?? []), t.title]);`.
+  - |
+    `ownerName` : `task.owner?.name ?? "Personne"`. `createSettings` :
+    `function createSettings({ theme = "clair", lang = "fr", pageSize = 20 } = {})`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `?? []` et `?.` rendent le code tolérant aux données incomplètes, sans
+    accumuler les `if`.
+  - `Set` dédoublonne en une ligne ; `Map` garde l'ordre et accepte des
+    nombres comme clés (un objet les aurait transformés en texte).
+  - `...numbers` rassemble un nombre quelconque d'arguments dans un tableau.

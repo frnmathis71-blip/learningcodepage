@@ -1,0 +1,47 @@
+number: 8
+title: "TaskFlow passe à l'objet"
+type: exercise
+story: |
+  L'équipe de TaskFlow (qui vient du PHP) veut organiser le code en
+  **classes** : une `Task` qui sait se cocher et s'afficher, une `TaskList`
+  qui protège ses données, et une `DeadlineTask` pour les tâches à échéance.
+instructions: |
+  1. Classe `Task` :
+     - `constructor(id, title, priority = 2)` : enregistre les trois valeurs
+       et `done` à `false` ;
+     - `toggle()` : inverse `done` ;
+     - getter `label` : `"⬜ [P2] Lire"` ou `"✅ [P2] Lire"` ;
+     - méthode statique `fromObject(obj)` : crée une `Task` à partir de
+       `{ id, title, priority, done }` (en reprenant aussi `done`).
+  2. Classe `TaskList`, avec un champ **privé** `#tasks` :
+     - `add(title, priority)` crée une `Task` (id = nombre de tâches + 1),
+       l'ajoute et la **renvoie** ;
+     - `remove(id)` supprime la tâche ;
+     - getter `count` : le nombre de tâches ;
+     - `getDone()` : un tableau des tâches terminées.
+  3. Classe `DeadlineTask` qui **hérite** de `Task`, avec un 4e paramètre
+     `deadline` (une chaîne `"2026-12-24"`) et une méthode `isLate(today)` :
+     `true` si la tâche n'est pas terminée et que `today > deadline`.
+     (Deux dates au format `AAAA-MM-JJ` se comparent comme du texte.)
+steps:
+  - type: code
+    timeoutMs: 3000
+    validation:
+      - kind: compile-ok
+      - kind: runtime
+hints:
+  - |
+    Dans `toggle`, il manque `this.` : `this.done = !this.done;`. Dans le
+    getter, utilisez `this.done`, `this.priority` et `this.title`.
+  - |
+    `fromObject` : `const t = new Task(obj.id, obj.title, obj.priority);`
+    puis `t.done = obj.done;` et `return t;`.
+  - |
+    `DeadlineTask` : `constructor(id, title, priority, deadline) { super(id, title, priority); this.deadline = deadline; }`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `this.` est indispensable dans chaque méthode pour atteindre les propriétés.
+  - `#tasks` est réellement privé : `list.#tasks` est une erreur de syntaxe en
+    dehors de la classe. Le seul moyen d'agir sur la liste, ce sont ses méthodes.
+  - `super(...)` doit être appelé **avant** tout `this.` dans le constructeur
+    d'une classe fille.
