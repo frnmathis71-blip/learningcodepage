@@ -1,0 +1,13 @@
+# Dépendances et builds
+node_modules/
+front/dist/
+front/.astro/
+api/vendor/
+# Secrets : ne jamais versionner
+api/config/config.php
+deploy/deploy.env
+*.my.cnf
+.env
+# Divers
+.DS_Store
+*.log
