@@ -1,0 +1,65 @@
+number: 16
+title: "Le code qui vit dans la base"
+type: exercise
+story: |
+  Yanis, développeur chez TechNova, a écrit plusieurs procédures et fonctions
+  MySQL pour le nouveau back-office. Avant la mise en production, il vous
+  demande de les relire et de compléter les parties manquantes.
+steps:
+  - type: qcm
+    title: "Lire et comprendre"
+    questions:
+      - prompt: "Comment exécute-t-on la procédure stockée produits_en_rupture ?"
+        choices: ["CALL produits_en_rupture();", "SELECT produits_en_rupture();", "EXECUTE produits_en_rupture;", "RUN produits_en_rupture();"]
+        answer: 0
+        explanation: "Une procédure s'appelle avec CALL ; une fonction s'utilise dans une requête (SELECT f())."
+      - prompt: "Pourquoi écrit-on DELIMITER // avant CREATE PROCEDURE ?"
+        choices: ["Pour que les ; du corps ne terminent pas l'instruction CREATE", "Pour commenter la procédure", "Pour rendre la procédure plus rapide", "C'est obligatoire dans toute requête SQL"]
+        answer: 0
+        explanation: "Le client MySQL envoie une instruction à chaque ;. On change le délimiteur pour envoyer tout le bloc d'un coup."
+      - prompt: "Dans nb_commandes_client(IN p_id INT, OUT p_nb INT), que permet p_nb ?"
+        choices: ["Renvoyer une valeur à l'appelant", "Recevoir une valeur de l'appelant", "Déclarer une variable locale", "Créer une colonne"]
+        answer: 0
+        explanation: "Un paramètre OUT est renvoyé à l'appelant, souvent dans une variable de session : CALL nb_commandes_client(1, @nb); SELECT @nb;"
+      - prompt: "Quelle instruction range le résultat d'une requête dans une variable locale v_total ?"
+        choices: ["SELECT SUM(montant) INTO v_total FROM paiement;", "SET v_total = SELECT SUM(montant) FROM paiement;", "v_total := SUM(montant);", "INSERT INTO v_total SELECT SUM(montant) FROM paiement;"]
+        answer: 0
+        explanation: "SELECT … INTO variable. (SET v_total = (SELECT …) avec des parenthèses fonctionne aussi.)"
+      - prompt: "Quelle est la principale différence entre une fonction et une procédure stockées ?"
+        choices: ["La fonction renvoie une valeur avec RETURN et s'utilise dans une requête", "La fonction ne peut pas lire de table", "La procédure s'exécute automatiquement", "Il n'y a aucune différence"]
+        answer: 0
+        explanation: "Une fonction renvoie une seule valeur et s'appelle dans un SELECT ; une procédure s'appelle avec CALL."
+      - prompt: "Dans un curseur, à quoi sert DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fini = TRUE ?"
+        choices: ["À détecter qu'il n'y a plus de ligne à lire (FETCH)", "À ignorer toutes les erreurs", "À ouvrir le curseur", "À trier le résultat"]
+        answer: 0
+        explanation: "Quand FETCH ne trouve plus de ligne, le gestionnaire passe v_fini à TRUE, ce qui permet de sortir de la boucle avec LEAVE."
+      - prompt: "Un paramètre de procédure s'appelle id_client, comme une colonne. Que risque WHERE id_client = id_client ?"
+        choices: ["La condition est toujours vraie : toutes les lignes sont concernées", "Une erreur de syntaxe", "Aucun problème", "La requête est plus rapide"]
+        answer: 0
+        explanation: "MySQL compare la colonne à elle-même. D'où la convention de préfixer les paramètres : p_id_client."
+      - prompt: "Quel ordre des déclarations MySQL impose-t-il au début d'un bloc BEGIN … END ?"
+        choices: ["Variables, puis curseurs, puis gestionnaires (HANDLER)", "Curseurs, puis variables, puis gestionnaires", "Gestionnaires, puis variables, puis curseurs", "Aucun ordre imposé"]
+        answer: 0
+        explanation: "DECLARE des variables d'abord, puis des curseurs, puis des HANDLER."
+      - prompt: "Comment refuser une opération dans une procédure, avec le message « Produit inconnu » ?"
+        choices: ["SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Produit inconnu';", "RETURN 'Produit inconnu';", "ROLLBACK 'Produit inconnu';", "PRINT 'Produit inconnu';"]
+        answer: 0
+        explanation: "SIGNAL lève une erreur personnalisée (SQLSTATE '45000') qui interrompt la procédure et remonte à l'application."
+  - type: saisie
+    title: "Compléter le code"
+    questions:
+      - prompt: "Complétez : CREATE FUNCTION prix_ttc(p DECIMAL(8,2)) ______ DECIMAL(8,2) DETERMINISTIC BEGIN RETURN ROUND(p * 1.2, 2); END"
+        accept: ["RETURNS"]
+        explanation: "On déclare le type renvoyé avec RETURNS (avec un S), et on renvoie la valeur avec RETURN."
+      - prompt: "Quel mot-clé déclare une variable locale dans une procédure MySQL ?"
+        accept: ["DECLARE"]
+      - prompt: "Complétez la boucle : WHILE v_i <= 12 __ … END WHILE;"
+        accept: ["DO"]
+      - prompt: "Quel mot-clé permet de sortir d'une boucle LOOP étiquetée (ex. ______ boucle;) ?"
+        accept: ["LEAVE"]
+      - prompt: "Quel mode de paramètre est à la fois reçu et renvoyé par une procédure ?"
+        accept: ["INOUT"]
+hints:
+  - "Procédure : CALL. Fonction : dans un SELECT, avec RETURN et RETURNS."
+  - "Les paramètres OUT renvoient une valeur ; les variables locales se déclarent avec DECLARE au début du bloc."
+solutionAfterAttempts: 2

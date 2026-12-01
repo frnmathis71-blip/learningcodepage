@@ -1,0 +1,45 @@
+number: 4
+title: "Le tableau de bord de la direction"
+type: exercise
+story: |
+  Sophie Lefebvre, la directrice, prépare la réunion trimestrielle. Elle veut
+  des **chiffres** : combien de clients, quels prix, quelles commandes
+  importantes… « Pas de longues listes : des totaux ! »
+instructions: |
+  Respectez les noms de colonnes indiqués en `code` (alias `AS`).
+
+  1. **Q1** — `nb_clients` : le nombre total de clients ;
+  2. **Q2** — `nb_emails` : le nombre de clients **ayant** un e-mail ;
+  3. **Q3** — `prix_moyen` (arrondi à 2 décimales), `prix_min` et `prix_max`
+     des produits ;
+  4. **Q4** — `id_categorie` et `nb_produits` : le nombre de produits **par**
+     catégorie (y compris le groupe des produits sans catégorie) ;
+  5. **Q5** — `ville` et `nb_clients` par ville (sans la ville NULL), triés du
+     plus grand nombre au plus petit, puis par ville (A → Z) ;
+  6. **Q6** — `id_service`, `nb_employes` et `masse_salariale` (somme des
+     salaires) par service, pour les employés rattachés à un service ;
+  7. **Q7** — `statut` et `nb_commandes` : les statuts qui concernent **au moins
+     2** commandes ;
+  8. **Q8** — `id_commande` et `montant` (somme de quantité × prix unitaire) des
+     commandes dont le montant **dépasse 500 €**, du plus grand au plus petit.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2 : `COUNT(email)` ne compte que les valeurs non NULL. Q3 :
+    `ROUND(AVG(prix), 2) AS prix_moyen, MIN(prix) AS prix_min, …`.
+  - |
+    Q5 : `WHERE ville IS NOT NULL GROUP BY ville ORDER BY nb_clients DESC, ville`.
+  - |
+    Q7 et Q8 : le filtre porte sur un agrégat, il va donc dans `HAVING`,
+    après le `GROUP BY` : `HAVING COUNT(*) >= 2`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `COUNT(*)` compte les lignes, `COUNT(email)` les valeurs renseignées.
+  - Q5 : le second critère de tri départage Lyon et Paris (3 clients chacune).
+  - Q7 et Q8 : `HAVING` filtre les groupes, une fois les agrégats calculés.
+    Un `WHERE COUNT(*) >= 2` provoquerait une erreur.

@@ -30,7 +30,7 @@ const codeTrackSchema = z.object({
   /** Langage Monaco pour la coloration (typescript, javascript, python…). */
   editorLanguage: z.string(),
   /** Extension des fichiers d'exercice : starter.<ext>, solution.<ext>, tests.<ext>. */
-  fileExtension: z.enum(['ts', 'js']),
+  fileExtension: z.enum(['ts', 'js', 'sql']),
 });
 
 /** Parcours de langue : où sont les données, quelle police charger. */
@@ -111,6 +111,8 @@ export const stepSchema = z.discriminatedUnion('type', [
     /** script (défaut) | module (import/export entre fichiers) | dom (vraie page HTML). */
     mode: z.enum(['script', 'module', 'dom']).default('script'),
     validation: z.array(validationRuleSchema).min(1),
+    /** SQL : base de départ partagée, fichier data/<nom>.sql du parcours. */
+    database: z.string().regex(/^[a-z0-9-]+$/).optional(),
   }),
   z.object({
     type: z.literal('qcm'),

@@ -16,6 +16,7 @@ import { Window } from 'happy-dom';
 import ts from 'typescript';
 import type { ExecutionMode, LogEntry, PageSpec, RunResult, SourceFile, ValidationReport, ValidationRule } from '../src/runners/core/types';
 import { evaluate, needsRun } from '../src/runners/core/validate';
+import { checkScript, type SqlJs } from '../src/runners/sql/engine';
 import { compileProgram, findForbidden, type ScriptLanguage } from '../src/runners/typescript/compile';
 
 type Program = string | { modules: Record<string, string>; entries: string[] };
@@ -114,4 +115,30 @@ export async function runTests(code: string, spec: NodeExerciseSpec, language: S
     run = spec.mode === 'dom' && spec.page ? await executeDom(js, spec.page, spec.timeoutMs) : await execute(js, spec.timeoutMs);
   }
   return evaluate(spec.validation, main, compile, forbidden, run);
+}
+
+// ─── SQL ─────────────────────────────────────────────────────────────────────
+
+let sqlEngine: Promise<SqlJs> | null = null;
+/** sql.js dans Node : le même moteur SQLite (WebAssembly) que dans le navigateur. */
+export function loadSqlJs(): Promise<SqlJs> {
+  sqlEngine ??= (require('sql.js') as (config?: object) => Promise<SqlJs>)();
+  return sqlEngine;
+}
+
+export interface NodeSqlSpec {
+  tests: string;
+  solution: string;
+  validation: ValidationRule[];
+  files?: SourceFile[];
+}
+
+/** Équivalent Node de sqlRunner.test() (même moteur, mêmes règles). */
+export async function runSqlTests(code: string, spec: NodeSqlSpec): Promise<ValidationReport> {
+  const SQL = await loadSqlJs();
+  const started = Date.now();
+  const setup = (spec.files ?? []).map((f) => f.content).join('\n');
+  const { statements, tests } = checkScript(SQL, setup, code, spec.solution, spec.tests);
+  const run: RunResult = { logs: [], sql: statements, tests, timedOut: false, durationMs: Date.now() - started };
+  return evaluate(spec.validation, 'main.sql', { ok: true, diagnostics: [], output: {} }, [], run);
 }

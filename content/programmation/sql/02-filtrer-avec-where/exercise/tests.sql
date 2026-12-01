@@ -1,0 +1,16 @@
+-- @test Q1 : produits à moins de 50 €
+-- @result Q1
+-- @test Q2 : clients de Lyon, Paris ou Nice
+-- @result Q2
+-- @test Q3 : produits en rupture de stock
+-- @result Q3
+-- @test Q4 : commandes du second semestre 2025 non annulées
+-- @result Q4
+-- @test Q5 : clients sans e-mail
+-- @result Q5
+-- @test Q6 : produits dont le nom contient USB
+-- @result Q6
+-- @test Q7 : villes sans doublon
+-- @result Q7
+-- @test Q8 : employés des services 2 ou 3 à plus de 2 500 €
+-- @result Q8

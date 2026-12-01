@@ -19,6 +19,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import php from 'highlight.js/lib/languages/php';
+import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
@@ -48,6 +49,7 @@ hljs.registerLanguage('js', javascript);
 hljs.registerLanguage('json', json);
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('php', php);
+hljs.registerLanguage('sql', sql);
 
 // ─── Types produits (utilisés aussi par le front, en import de type) ─────────
 
@@ -132,6 +134,8 @@ const CALLOUTS: Record<string, { cls: string; title: string }> = {
   PIEGE: { cls: 'warning', title: 'Piège courant' },
   JS: { cls: 'compare', title: 'Et en JavaScript ?' },
   PHP: { cls: 'compare', title: 'Comparaison avec PHP' },
+  MYSQL: { cls: 'compare', title: 'Sur ce site (SQLite) et dans MySQL' },
+  BTS: { cls: 'tip', title: 'Pour l’examen' },
   RESUME: { cls: 'summary', title: 'En résumé' },
 };
 
@@ -381,7 +385,14 @@ export function loadLesson(contentDir: string, trackId: string, slug: string): L
         .filter((f) => f.endsWith(`.${ext}`) && !reserved.has(f))
         .sort()
         .map((name) => ({ name, content: read(path.join(exDir, name)) }));
-      if (files.length && step?.type === 'code' && step.mode !== 'module') {
+      // SQL : la base de départ (data/<database>.sql du parcours, puis setup.sql de
+      // l'exercice) est fournie en lecture seule, comme un module.
+      if (ext === 'sql' && step?.type === 'code' && step.database) {
+        const dbFile = path.join(contentDir, trackId, 'data', `${step.database}.sql`);
+        if (!fs.existsSync(dbFile)) throw new Error(`${exFile} : base inconnue « ${step.database} » (fichier ${dbFile} absent)`);
+        files.unshift({ name: `${step.database}.sql`, content: read(dbFile) });
+      }
+      if (ext !== 'sql' && files.length && step?.type === 'code' && step.mode !== 'module') {
         throw new Error(`${exFile} : des modules fournis (${files.map((f) => f.name).join(', ')}) exigent « mode: module »`);
       }
       const isDom = step?.type === 'code' && step.mode === 'dom';

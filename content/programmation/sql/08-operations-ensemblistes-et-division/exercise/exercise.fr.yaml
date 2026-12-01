@@ -1,0 +1,45 @@
+number: 8
+title: "Fidèles, perdus de vue et collectionneurs"
+type: exercise
+story: |
+  Le service marketing (qui n'a encore aucun employé… vous êtes en renfort !)
+  prépare trois campagnes : remercier les clients **fidèles**, relancer ceux
+  qui ne sont **pas revenus**, et récompenser les « collectionneurs ».
+instructions: |
+  1. **Q1** — l'annuaire : `nom`, `prenom` et `type` (`'client'` ou
+     `'employé'`) de tous les clients et de tous les employés, triés par nom
+     puis prénom ;
+  2. **Q2** — `nom` des produits qui coûtent **au moins 500 €** ou qui sont **en
+     rupture** de stock, avec `UNION` ;
+  3. **Q3** — `nom` et `prenom` des clients ayant commandé **en 2025 et en
+     2026** ;
+  4. **Q4** — `nom` et `prenom` des clients ayant commandé en 2025 mais **pas
+     en 2026** ;
+  5. **Q5** — `nom` des produits achetés **à la fois** par Alice Durand
+     (client 1) et par Lucas Martin (client 2) ;
+  6. **Q6** — `nom` et `prenom` des clients ayant acheté **tous** les produits
+     de la catégorie **« Réseau »**.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q1 : `SELECT nom, prenom, 'client' AS type FROM client UNION SELECT nom,
+    prenom, 'employé' FROM employe ORDER BY nom, prenom;`
+  - |
+    Q3 et Q4 : `WHERE id IN (SELECT id_client … 2025 INTERSECT SELECT id_client
+    … 2026)` ; pour Q4, `EXCEPT` à la place d'`INTERSECT`.
+  - |
+    Q6 : regroupez par client les achats de produits « Réseau », et gardez ceux
+    pour qui `COUNT(DISTINCT p.id)` est égal au nombre de produits de la
+    catégorie (sous-requête).
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q2 s'écrit aussi `WHERE prix >= 500 OR stock = 0` : `UNION` est surtout
+    utile entre tables différentes, comme en Q1.
+  - Q3 / Q4 : sans `INTERSECT` / `EXCEPT`, écrivez
+    `id IN (… 2025) AND id IN (… 2026)` / `id IN (… 2025) AND id NOT IN (… 2026)`.
+  - Q6 : seul Nathan Richard a acheté le routeur, le switch **et** le câble.

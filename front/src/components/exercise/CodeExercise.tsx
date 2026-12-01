@@ -89,6 +89,7 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
     withRunner(async (runner) => {
       const report = await runner.test(code, {
         tests: files.tests,
+        solution: files.solution,
         validation: step.validation,
         timeoutMs: step.timeoutMs,
         mode: step.mode,
@@ -133,9 +134,9 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
         <div className="prose" dangerouslySetInnerHTML={{ __html: exercise.instructionsHtml }} />
         {/* Fichiers fournis par l'exercice (lecture seule) : modules à importer, page HTML. */}
         {files.files.map((f) => (
-          <details key={f.name} className="provided-file" open>
+          <details key={f.name} className="provided-file" open={ext !== 'sql'}>
             <summary>
-              {t('exercise.providedFile')} <code>{f.name}</code>
+              {ext === 'sql' ? t('exercise.providedDatabase') : t('exercise.providedFile')} <code>{f.name}</code>
             </summary>
             <pre className="code-block">
               <code>{f.content}</code>
@@ -240,7 +241,9 @@ export default function CodeExercise({ track, slug, exercise }: { track: TrackDa
             <>
               <ReportView report={output.report} />
               <DiagnosticsList diagnostics={output.report.compile.diagnostics} mainFile={mainFile} />
-              {output.report.run && output.report.run.logs.length > 0 && <ConsoleOutput run={output.report.run} />}
+              {output.report.run && (output.report.run.logs.length > 0 || output.report.run.sql?.length) ? (
+                <ConsoleOutput run={output.report.run} />
+              ) : null}
             </>
           )}
         </div>

@@ -1,0 +1,53 @@
+number: 7
+title: "Les questions qui en cachent une autre"
+type: exercise
+story: |
+  Sophie Lefebvre a lu vos premiers rapports. Ses nouvelles questions sont plus
+  subtiles : « au-dessus de la moyenne », « jamais », « le plus »… Chacune
+  demande de calculer **une première réponse** avant de pouvoir répondre.
+instructions: |
+  Utilisez des sous-requêtes (d'autres écritures donnant le même résultat sont
+  acceptées).
+
+  1. **Q1** — `nom` et `prix` des produits plus chers que le **prix moyen** ;
+  2. **Q2** — `nom` et `prix` du ou des produits **les plus chers** ;
+  3. **Q3** — `nom` et `prenom` des clients ayant passé une commande **en
+     2026** (avec `IN`) ;
+  4. **Q4** — `nom` des produits **jamais commandés** (avec `NOT IN` ou
+     `NOT EXISTS`) ;
+  5. **Q5** — `libelle` des catégories ayant **au moins un produit en rupture**
+     de stock (avec `EXISTS`) ;
+  6. **Q6** — `nom` et `prix` des produits plus chers que le prix moyen **de
+     leur catégorie** ;
+  7. **Q7** — `moyenne` : le nombre moyen de commandes par client ayant
+     commandé, arrondi à 2 décimales ;
+  8. **Q8** — `nom`, `prenom` et `nb_commandes` du ou des clients ayant passé
+     **le plus** de commandes.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q1 : `WHERE prix > (SELECT AVG(prix) FROM produit)`. Q2 : même idée avec
+    `= (SELECT MAX(prix) …)`. Q3 : `WHERE id IN (SELECT id_client FROM commande
+    WHERE …)`.
+  - |
+    Q5 et Q6 : sous-requêtes corrélées, avec deux alias :
+    `FROM produit p WHERE p.prix > (SELECT AVG(p2.prix) FROM produit p2 WHERE
+    p2.id_categorie = p.id_categorie)`.
+  - |
+    Q7 : `SELECT ROUND(AVG(nb), 2) AS moyenne FROM (SELECT COUNT(*) AS nb FROM
+    commande GROUP BY id_client) AS t`. Q8 : réutilisez cette table dérivée
+    avec `MAX` dans un `HAVING COUNT(*) = (…)`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q2 : avec `MAX`, les éventuels ex æquo sont tous affichés, contrairement à
+    `LIMIT 1`.
+  - Q4 : `NOT IN (SELECT id_produit FROM ligne_commande)` fonctionne ici car
+    `id_produit` n'est jamais NULL (clé primaire). En cas de doute,
+    `NOT EXISTS` est plus sûr.
+  - Q8 : Alice Durand et Lucas Martin sont ex æquo avec 3 commandes : la
+    requête doit renvoyer les deux.

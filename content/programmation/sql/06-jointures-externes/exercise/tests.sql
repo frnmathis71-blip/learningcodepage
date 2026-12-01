@@ -1,0 +1,16 @@
+-- @test Q1 : toutes les catégories et leurs produits
+-- @result Q1
+-- @test Q2 : clients sans commande
+-- @result Q2
+-- @test Q3 : nombre de commandes, y compris 0
+-- @result Q3 names
+-- @test Q4 : produits jamais commandés
+-- @result Q4
+-- @test Q5 : nombre de produits par catégorie, y compris 0
+-- @result Q5 names
+-- @test Q6 : services sans employé
+-- @result Q6
+-- @test Q7 : employés et responsables (aucun)
+-- @result Q7 names
+-- @test Q8 : total dépensé par client, hors annulations
+-- @result Q8 ordered names

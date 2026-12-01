@@ -11,6 +11,7 @@ const loaders: Record<string, () => Promise<LanguageRunner>> = {
   typescript: () => import('./typescript/runner').then((m) => m.typescriptRunner),
   // JavaScript réutilise le runner TypeScript (même compilateur, sans vérification de types).
   javascript: () => import('./typescript/runner').then((m) => m.javascriptRunner),
+  sql: () => import('./sql/runner').then((m) => m.sqlRunner),
   // python: () => import('./python/runner').then((m) => m.pythonRunner),
 };
 

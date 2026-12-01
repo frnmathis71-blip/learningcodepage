@@ -1,0 +1,16 @@
+-- @test Q1 : produits et libellé de catégorie
+-- @result Q1
+-- @test Q2 : commandes non livrées et leur client
+-- @result Q2
+-- @test Q3 : produits achetés par Alice Durand
+-- @result Q3
+-- @test Q4 : nombre de commandes par client, trié
+-- @result Q4 ordered names
+-- @test Q5 : chiffre d'affaires par catégorie
+-- @result Q5 ordered names
+-- @test Q6 : employé et responsable
+-- @result Q6 names
+-- @test Q7 : employé et service
+-- @result Q7 names
+-- @test Q8 : clients ayant acheté du matériel réseau
+-- @result Q8

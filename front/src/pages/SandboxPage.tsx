@@ -32,6 +32,19 @@ for (const task of tasks) {
   console.log(\`\${task.done ? "✅" : "⬜"} \${task.title}\`);
 }
 `,
+  sql: `-- Bac à sable SQL : une base vide, rien que pour vous !
+CREATE TABLE tache (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(100) NOT NULL,
+  terminee BOOLEAN DEFAULT FALSE
+);
+
+INSERT INTO tache (titre, terminee) VALUES
+  ('Installer MySQL', TRUE),
+  ('Apprendre SQL', FALSE);
+
+SELECT id, titre, terminee FROM tache ORDER BY titre;
+`,
 };
 
 export default function SandboxPage() {

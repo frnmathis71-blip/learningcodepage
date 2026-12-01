@@ -1,0 +1,63 @@
+number: 18
+title: "L'audit du formulaire de connexion"
+type: exercise
+story: |
+  Un client signale qu'il a pu se connecter au compte d'un autre en tapant
+  « des caractères bizarres » dans le formulaire. Vous ouvrez le code PHP de
+  la page de connexion de TechNova… et vous trouvez une requête construite par
+  concaténation.
+steps:
+  - type: qcm
+    title: "Comprendre et corriger la faille"
+    questions:
+      - prompt: "Le code exécute : \"SELECT * FROM client WHERE email = '\" . $_POST['email'] . \"'\". Comment s'appelle cette faille ?"
+        choices: ["Injection SQL", "Faille XSS", "Attaque par force brute", "Déni de service"]
+        answer: 0
+        explanation: "La saisie est collée dans la requête et peut en modifier la structure : c'est une injection SQL."
+      - prompt: "Quelle saisie dans le champ e-mail permet de contourner la vérification ?"
+        choices: ["' OR 1=1 -- ", "admin@technova.fr", "<script>alert(1)</script>", "SELECT * FROM client"]
+        answer: 0
+        explanation: "L'apostrophe ferme la chaîne, OR 1=1 rend la condition toujours vraie, et -- commente la suite de la requête."
+      - prompt: "Quelle est la correction recommandée ?"
+        choices: ["Une requête préparée : prepare('… WHERE email = ?') puis execute([$email])", "Supprimer les apostrophes de la saisie avec str_replace", "Vérifier que l'e-mail contient un @", "Mettre la requête dans un try/catch"]
+        answer: 0
+        explanation: "Les requêtes préparées séparent le code SQL des données : la saisie ne peut plus être interprétée comme du SQL."
+      - prompt: "Un paramètre ?tri=prix choisit la colonne de ORDER BY. Comment le sécuriser ?"
+        choices: ["Vérifier que la valeur appartient à une liste blanche de colonnes autorisées", "Le passer comme paramètre de requête préparée", "L'échapper avec htmlspecialchars", "Aucune précaution n'est nécessaire"]
+        answer: 0
+        explanation: "Les noms de colonnes ne peuvent pas être des paramètres préparés : on les choisit dans une liste fixe."
+      - prompt: "Quelle option PDO fait lever une exception à chaque erreur SQL ?"
+        choices: ["PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION", "PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC", "PDO::ATTR_PERSISTENT => true", "PDO::ATTR_CASE => PDO::CASE_LOWER"]
+        answer: 0
+        explanation: "Sans ERRMODE_EXCEPTION, une requête fausse peut échouer silencieusement."
+      - prompt: "Comment écrire une recherche « nom contient $mot » de façon sûre ?"
+        choices: ["prepare('… WHERE nom LIKE ?') puis execute(['%' . $mot . '%'])", "prepare(\"… WHERE nom LIKE '%$mot%'\")", "prepare('… WHERE nom LIKE %?%')", "query(\"… WHERE nom LIKE '%\" . addslashes($mot) . \"%'\")"]
+        answer: 0
+        explanation: "Les jokers % font partie de la valeur transmise ; la requête ne contient qu'un emplacement."
+      - prompt: "Même avec des requêtes préparées partout, pourquoi utiliser un compte SQL aux droits limités ?"
+        choices: ["Défense en profondeur : si une faille subsiste, les dégâts possibles sont limités", "Parce que les requêtes préparées ne marchent qu'avec un compte limité", "Pour accélérer les requêtes", "Ce n'est pas utile"]
+        answer: 0
+        explanation: "Plusieurs couches de protection : une erreur dans l'une est rattrapée par les autres."
+      - prompt: "Après un INSERT d'une commande, quelle méthode PDO donne l'id généré ?"
+        choices: ["$pdo->lastInsertId()", "$stmt->rowCount()", "$stmt->fetchColumn()", "$pdo->query('SELECT id')"]
+        answer: 0
+        explanation: "lastInsertId() renvoie la valeur AUTO_INCREMENT générée par le dernier INSERT de la connexion."
+      - prompt: "Que faut-il afficher à l'utilisateur quand une requête SQL échoue ?"
+        choices: ["Un message générique, et journaliser le détail de l'erreur côté serveur", "Le message d'erreur complet de MySQL", "La requête SQL qui a échoué", "Le contenu de la table"]
+        answer: 0
+        explanation: "Les messages d'erreur détaillés aident l'attaquant à comprendre la structure de la base."
+  - type: saisie
+    title: "Le vocabulaire PDO"
+    questions:
+      - prompt: "Quelle méthode de PDO prépare une requête avec des emplacements ?"
+        accept: ["prepare", "prepare()", "$pdo->prepare()", "->prepare()"]
+      - prompt: "Quelle méthode de PDOStatement exécute une requête préparée avec ses valeurs ?"
+        accept: ["execute", "execute()", "$stmt->execute()", "->execute()"]
+      - prompt: "Quelle méthode récupère toutes les lignes d'un résultat dans un tableau ?"
+        accept: ["fetchAll", "fetchAll()", "$stmt->fetchAll()", "->fetchAll()"]
+      - prompt: "Quelle fonction PHP vérifie un mot de passe saisi contre un hachage stocké ?"
+        accept: ["password_verify", "password_verify()"]
+hints:
+  - "La règle d'or : jamais de saisie concaténée dans une requête, toujours prepare + execute."
+  - "Ce qui ne peut pas être un paramètre (nom de colonne, ASC/DESC) se choisit dans une liste blanche."
+solutionAfterAttempts: 2

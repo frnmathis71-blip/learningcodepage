@@ -1,0 +1,62 @@
+number: 9
+title: "La médiathèque Les Mots Passants"
+type: recap
+story: |
+  La médiathèque de votre ville informatise enfin ses prêts. La directrice a
+  besoin d'une série de requêtes pour son rapport annuel et pour relancer les
+  retardataires. La base est **nouvelle pour vous** : explorez-la d'abord.
+instructions: |
+  Schéma : `auteur (id, nom, prenom, nationalite)`, `livre (id, titre, annee,
+  genre, nb_pages, #id_auteur)`, `adherent (id, nom, prenom, ville,
+  date_adhesion, cotisation)`, `emprunt (id, #id_livre, #id_adherent,
+  date_emprunt, date_retour_prevue, date_retour)`.
+
+  1. **Q1** — `titre` et `annee` des livres de **science-fiction**, du plus
+     ancien au plus récent ;
+  2. **Q2** — `titre` et `auteur` (prénom, espace, nom de l'auteur) des livres
+     d'auteurs de nationalité **française** ;
+  3. **Q3** — `nom`, `prenom` et `nb_emprunts` de **tous** les adhérents, du
+     plus grand nombre au plus petit, puis par nom ;
+  4. **Q4** — `titre`, `nom` (de l'adhérent) et `date_retour_prevue` des livres
+     **actuellement empruntés**, par date de retour prévue croissante ;
+  5. **Q5** — `titre`, `nom` (de l'adhérent) et `jours_retard` (nombre de jours
+     entre le retour prévu et le retour réel) des emprunts **rendus en
+     retard** ;
+  6. **Q6** — `titre` des livres **jamais empruntés** ;
+  7. **Q7** — `genre`, `nb_livres` et `pages_moyennes` (arrondi à l'unité) des
+     genres comptant **au moins 3** livres ;
+  8. **Q8** — `nom` et `nb_emprunts` du ou des auteurs dont les livres ont été
+     **le plus empruntés** ;
+  9. **Q9** — `nom` et `prenom` des adhérents ayant emprunté **tous** les
+     livres de l'autrice **Fred Vargas** ;
+  10. **Q10** — `nom` et `prenom` des adhérents **de Rennes** qui n'ont
+      **aucun** emprunt en cours.
+steps:
+  - type: code
+    database: mediatheque
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q4 : emprunt en cours = `date_retour IS NULL`. Q5 : `DATEDIFF(e.date_retour,
+    e.date_retour_prevue) AS jours_retard` avec `WHERE e.date_retour >
+    e.date_retour_prevue`.
+  - |
+    Q3 : `LEFT JOIN` et `COUNT(e.id)`. Q8 : comptez les emprunts par auteur
+    (auteur → livre → emprunt), puis gardez ceux dont le nombre est égal au
+    maximum (table dérivée).
+  - |
+    Q9 : division, `HAVING COUNT(DISTINCT e.id_livre) = (SELECT COUNT(*) FROM
+    livre l JOIN auteur au … WHERE au.nom = 'Vargas')`. Q10 : `WHERE ville =
+    'Rennes' AND NOT EXISTS (SELECT * FROM emprunt e WHERE e.id_adherent = a.id
+    AND e.date_retour IS NULL)`.
+solutionAfterAttempts: 4
+solutionNotes: |
+  - Q2 : `CONCAT(au.prenom, ' ', au.nom) AS auteur`.
+  - Q3 : Adam Mercier et Raphaël Legrand apparaissent avec 0 emprunt grâce au
+    `LEFT JOIN` et à `COUNT(e.id)`.
+  - Q8 : trois auteurs sont ex æquo (3 emprunts chacun) ; `LIMIT 1` n'en
+    afficherait qu'un.
+  - Q10 : un `LEFT JOIN emprunt … AND e.date_retour IS NULL` suivi de
+    `WHERE e.id IS NULL` est aussi correct.

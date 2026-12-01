@@ -1,0 +1,52 @@
+number: 15
+title: "Le stock qui se gère tout seul"
+type: exercise
+story: |
+  Chez TechNova, le stock est mis à jour… à la main, quand quelqu'un y pense.
+  Résultat : des produits vendus alors qu'ils étaient en rupture. Claire veut
+  que **la base elle-même** garantisse les règles, quelle que soit
+  l'application qui l'utilise.
+instructions: |
+  Écrivez les déclencheurs avec la syntaxe SQLite (`WHEN`, `RAISE`) présentée
+  dans le cours.
+
+  1. **Q1** — `trg_maj_stock` : après l'insertion d'une ligne de commande,
+     **diminuez** le stock du produit de la quantité commandée ;
+  2. **Q2** — `trg_controle_stock` : **avant** l'insertion d'une ligne de
+     commande, **refusez-la** avec le message `'Stock insuffisant'` si la
+     quantité dépasse le stock du produit ;
+  3. **Q3** — `trg_historique_prix` : après une modification d'un produit, si
+     son **prix a changé**, ajoutez une ligne dans `historique_prix
+     (id_produit, ancien_prix, nouveau_prix, date_modif)` (date du jour :
+     `CURDATE()`) ;
+  4. **Q4** — `trg_retour_stock` : après la suppression d'une ligne de commande,
+     **remettez** la quantité en stock.
+
+  La vérification insère, modifie et supprime des lignes pour tester chaque
+  déclencheur.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q1 : `CREATE TRIGGER trg_maj_stock AFTER INSERT ON ligne_commande FOR EACH
+    ROW BEGIN UPDATE produit SET stock = stock - NEW.quantite WHERE id =
+    NEW.id_produit; END;`
+  - |
+    Q2 : `BEFORE INSERT … FOR EACH ROW WHEN NEW.quantite > (SELECT stock FROM
+    produit WHERE id = NEW.id_produit) BEGIN SELECT RAISE(ABORT, 'Stock
+    insuffisant'); END;`
+  - |
+    Q3 : `AFTER UPDATE ON produit FOR EACH ROW WHEN OLD.prix <> NEW.prix BEGIN
+    INSERT INTO historique_prix (…) VALUES (OLD.id, OLD.prix, NEW.prix,
+    CURDATE()); END;`. Q4 : `AFTER DELETE`, avec `OLD`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q2 est un `BEFORE` : la ligne est refusée **avant** d'être écrite, et le
+    trigger `AFTER` de Q1 ne se déclenche donc pas.
+  - Q3 : la clause `WHEN` évite d'historiser une modification du stock seul.
+  - En MySQL, Q2 s'écrirait avec `DECLARE`, `IF … THEN` et
+    `SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock insuffisant';`.

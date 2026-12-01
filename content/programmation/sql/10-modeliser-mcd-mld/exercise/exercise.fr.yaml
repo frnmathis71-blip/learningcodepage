@@ -1,0 +1,66 @@
+number: 10
+title: "Le cahier des charges de VéloCité"
+type: exercise
+story: |
+  L'agence **VéloCité** loue des vélos en libre-service. Vous participez à la
+  conception de sa base de données. Règles de gestion : un **abonné** peut
+  effectuer plusieurs **locations** (ou aucune) ; une location concerne **un
+  seul vélo** et **un seul abonné** ; un vélo est rattaché à **une station** ;
+  une station accueille **plusieurs** vélos ; un vélo peut subir plusieurs
+  **réparations**, chacune pouvant concerner plusieurs **pièces** en une
+  certaine quantité.
+steps:
+  - type: qcm
+    title: "Cardinalités et passage au MLD"
+    questions:
+      - prompt: "« Une location concerne un seul vélo. » Quelle cardinalité porte la patte LOCATION de l'association LOCATION — VÉLO ?"
+        choices: ["1,1", "0,1", "1,n", "0,n"]
+        answer: 0
+        explanation: "Chaque location concerne exactement un vélo : minimum 1, maximum 1."
+      - prompt: "« Un abonné peut effectuer plusieurs locations, ou aucune. » Quelle cardinalité côté ABONNÉ ?"
+        choices: ["0,n", "1,n", "1,1", "0,1"]
+        answer: 0
+        explanation: "Minimum 0 (un abonné peut ne jamais louer), maximum n."
+      - prompt: "Association VÉLO (1,1) — ÊTRE RATTACHÉ — STATION (0,n). Où va la clé étrangère ?"
+        choices: ["#id_station dans la table velo", "#id_velo dans la table station", "dans une nouvelle table velo_station", "dans les deux tables"]
+        answer: 0
+        explanation: "La clé étrangère va du côté où le maximum est 1 : chaque vélo a une station."
+      - prompt: "Une réparation utilise plusieurs pièces, une pièce sert à plusieurs réparations, avec une quantité. Que devient l'association au MLD ?"
+        choices: ["Une table utiliser(#id_reparation, #id_piece, quantite)", "Une clé étrangère #id_piece dans reparation", "Une colonne quantite dans piece", "Rien, elle disparaît"]
+        answer: 0
+        explanation: "Association plusieurs à plusieurs (x,n des deux côtés) : nouvelle table, clé primaire composée des deux clés étrangères, plus la propriété portée."
+      - prompt: "La cardinalité 1,1 côté VÉLO se traduit dans la table velo par…"
+        choices: ["une clé étrangère #id_station NOT NULL", "une clé étrangère #id_station qui peut être NULL", "une contrainte UNIQUE sur id_station", "une clé primaire composée"]
+        answer: 0
+        explanation: "1,1 : le vélo a obligatoirement une station, donc la clé étrangère est obligatoire (NOT NULL). Avec 0,1, elle serait facultative."
+      - prompt: "La table abonne(id, nom, telephones) stocke « 0601020304, 0611223344 » dans telephones. Quelle forme normale n'est pas respectée ?"
+        choices: ["1re forme normale", "2e forme normale", "3e forme normale", "Aucune, c'est correct"]
+        answer: 0
+        explanation: "La 1FN exige des valeurs atomiques : une liste de numéros dans une seule colonne la viole."
+      - prompt: "Dans station(id, nom, code_postal, ville), la ville dépend du code postal. Quelle forme normale est en cause ?"
+        choices: ["3e forme normale", "1re forme normale", "2e forme normale", "Aucune"]
+        answer: 0
+        explanation: "Une colonne non-clé (ville) dépend d'une autre colonne non-clé (code_postal) : dépendance transitive, contraire à la 3FN."
+      - prompt: "Un abonné peut parrainer d'autres abonnés ; chacun a au plus un parrain. Comment le traduire ?"
+        choices: ["Une clé étrangère #id_parrain dans abonne, qui référence abonne", "Une table parrain séparée", "Une colonne filleuls dans abonne", "Une clé primaire composée dans abonne"]
+        answer: 0
+        explanation: "C'est une association réflexive (0,1 — 0,n) : une clé étrangère facultative vers la même table."
+      - prompt: "En UML, « une station accueille 0 à n vélos ; un vélo est dans 1 station » s'écrit…"
+        choices: ["Station 1 —— 0..* Velo", "Station 0..* —— 1 Velo", "Station 0,n —— 1,1 Velo", "Station * —— * Velo"]
+        answer: 0
+        explanation: "En UML, la multiplicité s'écrit du côté opposé : 0..* près de Velo (une station a 0..* vélos), 1 près de Station."
+  - type: saisie
+    title: "Le vocabulaire de la modélisation"
+    questions:
+      - prompt: "Quelle propriété d'une entité permet de distinguer chacune de ses occurrences (et devient la clé primaire) ?"
+        accept: ["identifiant", "l'identifiant", "un identifiant"]
+      - prompt: "Au MLD, quel symbole précède le nom d'une clé étrangère ?"
+        accept: ["#", "dièse", "diese", "le dièse"]
+      - prompt: "Quel est le nom de la méthode de conception (MCD, MLD, MPD) utilisée en France ?"
+        accept: ["Merise", "la méthode Merise"]
+      - prompt: "Une association qui relie une entité à elle-même est dite…"
+        accept: ["réflexive", "reflexive"]
+hints:
+  - "Lisez chaque cardinalité « pour UNE occurrence de l'entité de ce côté » : un vélo est rattaché à combien de stations ?"
+  - "La clé étrangère va toujours du côté où le maximum est 1. Deux maximums à n → une table d'association."
+solutionAfterAttempts: 2

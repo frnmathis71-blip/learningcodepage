@@ -4,6 +4,7 @@
  * Programmation — pour chaque exercice de code :
  *   - la SOLUTION passe toutes les règles de validation ;
  *   - le CODE DE DÉPART échoue (sinon l'exercice serait déjà résolu).
+ *   (SQL : la solution sert de référence, voir src/runners/sql/engine.ts.)
  * Langues — pour chaque exercice à étapes :
  *   - chaque étape produit des questions valides (4 choix distincts, bonne
  *     réponse présente, réponse attendue acceptée) ;
@@ -14,7 +15,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { allTracks, loadAllContent, loadLesson } from '../build/content-loader';
 import { buildQuestions, isAccepted } from '../src/engines/generate';
-import { runTests } from './node-runner';
+import { runSqlTests, runTests } from './node-runner';
 
 const contentDir = path.resolve(__dirname, '../../content');
 
@@ -37,6 +38,20 @@ for (const track of allTracks(loadAllContent(contentDir))) {
       if (exercise.code && meta.kind === 'code') {
         const step = exercise.steps.find((s) => s.type === 'code');
         if (step?.type !== 'code') continue;
+        if (meta.code.runner === 'sql') {
+          const sqlSpec = { tests: exercise.code.tests, solution: exercise.code.solution, validation: step.validation, files: exercise.code.files };
+          test(`${summary.slug} : la solution est acceptée`, async () => {
+            const report = await runSqlTests(exercise.code!.solution, sqlSpec);
+            const failedTests = report.run?.tests.filter((t) => !t.passed).map((t) => `${t.name} : ${t.message}`) ?? [];
+            expect({ failedTests, error: report.run?.runtimeError }).toEqual({ failedTests: [], error: undefined });
+            expect(report.passed).toBe(true);
+          });
+          test(`${summary.slug} : le code de départ est refusé`, async () => {
+            const report = await runSqlTests(exercise.code!.starter, sqlSpec);
+            expect(report.passed).toBe(false);
+          });
+          continue;
+        }
         const runner = meta.code.runner as 'typescript' | 'javascript';
         const spec = {
           tests: exercise.code.tests,

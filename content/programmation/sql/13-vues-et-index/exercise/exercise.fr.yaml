@@ -1,0 +1,52 @@
+number: 13
+title: "Des vues pour chacun, des index pour tous"
+type: exercise
+story: |
+  Le site de TechNova ralentit, et plusieurs services réclament des accès à la
+  base : le marketing veut le chiffre d'affaires par client, l'accueil veut un
+  annuaire des employés… **sans les salaires**. Claire vous charge des vues et
+  des index.
+instructions: |
+  1. **Q1** — créez la vue `v_catalogue` : `nom`, `prix`, `stock` et
+     `categorie` (libellé) des produits **en stock** qui ont une catégorie ;
+  2. **Q2** — créez la vue `v_ca_client` : `id_client`, `nom`, `prenom` et
+     `chiffre_affaires` (somme de quantité × prix unitaire, **hors commandes
+     annulées**) de chaque client ayant commandé ;
+  3. **Q3** — en interrogeant **la vue** `v_ca_client`, affichez `nom` et
+     `chiffre_affaires` des clients dont le chiffre d'affaires dépasse
+     **1 000 €**, du plus grand au plus petit ;
+  4. **Q4** — créez la vue `v_annuaire` : `nom`, `prenom`, `poste` et `service`
+     (nom du service, NULL si aucun) de **tous** les employés, **sans** le
+     salaire ;
+  5. **Q5** — créez l'index `idx_client_nom` sur le nom des clients ;
+  6. **Q6** — deux produits ne doivent jamais porter le même nom : créez
+     l'index **unique** `idx_produit_nom` ;
+  7. **Q7** — créez l'index composé `idx_commande_client_date` sur les
+     colonnes `id_client` puis `date_commande` de la table `commande`.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Une vue : `CREATE VIEW v_catalogue AS SELECT p.nom, p.prix, p.stock,
+    c.libelle AS categorie FROM produit p JOIN categorie c ON … WHERE p.stock >
+    0;`
+  - |
+    Q3 : une vue s'interroge comme une table : `SELECT nom, chiffre_affaires
+    FROM v_ca_client WHERE … ORDER BY chiffre_affaires DESC;`. Q4 :
+    `LEFT JOIN service`, pour garder la stagiaire sans service.
+  - |
+    `CREATE INDEX idx_client_nom ON client (nom);`,
+    `CREATE UNIQUE INDEX idx_produit_nom ON produit (nom);`, et pour Q7 deux
+    colonnes entre les parenthèses, dans l'ordre demandé.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Les vues ne copient rien : modifiez un stock, puis relisez `v_catalogue`,
+    le changement y est déjà.
+  - `v_annuaire` est un exemple de **sécurité par les vues** : on donnera au
+    personnel de l'accueil le droit de lire la vue, pas la table `employe`.
+  - L'ordre des colonnes d'un index composé compte : (id_client,
+    date_commande) sert aussi aux recherches sur `id_client` seul.

@@ -1,0 +1,16 @@
+-- @test Q1 : nombre de clients
+-- @result Q1 names
+-- @test Q2 : nombre de clients avec e-mail
+-- @result Q2 names
+-- @test Q3 : prix moyen, minimum et maximum
+-- @result Q3 names
+-- @test Q4 : produits par catégorie
+-- @result Q4 names
+-- @test Q5 : clients par ville, triés
+-- @result Q5 ordered names
+-- @test Q6 : effectif et masse salariale par service
+-- @result Q6 names
+-- @test Q7 : statuts d'au moins 2 commandes
+-- @result Q7 names
+-- @test Q8 : commandes de plus de 500 €
+-- @result Q8 ordered names

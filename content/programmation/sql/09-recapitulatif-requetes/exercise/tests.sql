@@ -1,0 +1,20 @@
+-- @test Q1 : livres de science-fiction triés par année
+-- @result Q1 ordered
+-- @test Q2 : livres d'auteurs français
+-- @result Q2 names
+-- @test Q3 : nombre d'emprunts de tous les adhérents
+-- @result Q3 ordered names
+-- @test Q4 : livres actuellement empruntés
+-- @result Q4 ordered
+-- @test Q5 : emprunts rendus en retard
+-- @result Q5 names
+-- @test Q6 : livres jamais empruntés
+-- @result Q6
+-- @test Q7 : genres d'au moins 3 livres
+-- @result Q7 names
+-- @test Q8 : auteur(s) le(s) plus emprunté(s)
+-- @result Q8 names
+-- @test Q9 : division, tous les livres de Fred Vargas
+-- @result Q9
+-- @test Q10 : adhérents de Rennes sans emprunt en cours
+-- @result Q10

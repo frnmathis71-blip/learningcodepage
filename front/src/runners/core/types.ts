@@ -7,6 +7,8 @@
  * et les pages d'exercice fonctionneront sans modification.
  */
 
+import type { SqlStatementResult } from '../sql/engine';
+
 /** Un fichier virtuel (rien n'est écrit sur disque). */
 export interface SourceFile {
   /** Nom logique, ex. "main.ts" (code élève) ou "tests.ts" (tests de l'exercice). */
@@ -51,6 +53,8 @@ export interface TestResult {
 
 export interface RunResult {
   logs: LogEntry[];
+  /** SQL : résultat de chaque instruction (tableaux de lignes, lignes modifiées, erreurs). */
+  sql?: SqlStatementResult[];
   tests: TestResult[];
   /** Erreur levée par le programme et non rattrapée. */
   runtimeError?: string;
@@ -108,6 +112,8 @@ export interface ValidationReport {
 export interface ExerciseSpec {
   /** Code des tests (fichier tests.ts de l'exercice). Vide si pas de tests. */
   tests: string;
+  /** SQL : la solution sert de référence (ses résultats sont comparés à ceux de l'élève). */
+  solution?: string;
   validation: ValidationRule[];
   timeoutMs: number;
   mode?: ExecutionMode;

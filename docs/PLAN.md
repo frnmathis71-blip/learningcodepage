@@ -26,6 +26,7 @@
 | Moteur de tracé (KanjiVG, guidé/libre), animations des traits, test de maîtrise + entraînement ciblé, révision pondérée, étapes enregistrées, déblocage progressif, cours kana 3 (ligne K) | ✅ lot « moteurs de langue » 1/2 |
 | Contenu hiragana : leçons 4 à 19 (lignes S → W/ん, dakuten G Z D B, handakuten P, récapitulatifs 1 à 3), 71 caractères tracés, ~140 mots | ✅ |
 | Tableau-poster + tableau à remplir, révision du jour, catégorie Évaluation, défi chronométré, paires (à ajouter dans les récapitulatifs), export/import ; puis yōon, petit っ, particules, katakana | ⏳ |
+| Parcours SQL (niveau BTS SIO SLAM) : 19 leçons, runner SQL (SQLite/sql.js dans un Worker, compatibilité MySQL, vérification par comparaison avec la solution) | ✅ |
 | Comptes, MySQL, révision espacée, tableau de bord, admin… | ⏳ étapes 3 et suivantes |
 
 ---
@@ -419,6 +420,30 @@ Pour un apprenant sans bases JavaScript, avant TypeScript. Fil rouge : TaskFlow.
 | 16 | Modules (import / export) — exercices multi-fichiers (`mode: module`) | ✅ |
 | 17–19 | DOM, événements et formulaires, stockage navigateur — vraie page dans l'aperçu (`mode: dom`) | ✅ |
 | 20 | Projet final : TaskFlow, application web complète | ✅ |
+
+## 9 ter. Parcours SQL (programmation)
+
+Objectif : le niveau attendu au BTS SIO option SLAM. Fil rouge : TechNova
+(boutique en ligne), plus une médiathèque (leçon 9) et VéloCité (leçons 10 et 19).
+
+| N° | Leçon | Exercice |
+|---|---|---|
+| 1–4 | Bases de données et SELECT, WHERE, tri/calculs/fonctions, agrégats GROUP BY/HAVING | code |
+| 5–8 | Jointures internes, externes, sous-requêtes, opérations ensemblistes et division | code |
+| 9 | Récapitulatif requêtes (base médiathèque) | code |
+| 10 | Modélisation MCD → MLD, formes normales, UML | QCM + saisie |
+| 11–13 | CREATE/ALTER/DROP, INSERT/UPDATE/DELETE, vues et index | code |
+| 14–15 | Transactions, déclencheurs | code |
+| 16–18 | Procédures stockées (MySQL), droits et RGPD, PDO et injections SQL | QCM + saisie |
+| 19 | Sujet type BTS (VéloCité) + fiche mémo | code |
+
+Runner `sql` (`front/src/runners/sql/`) : base de l'exercice (`data/<nom>.sql`
+du parcours via `database:`, puis `setup.sql`), code découpé par repères
+`-- Q1`, `-- Q2`… ; `tests.sql` compare les résultats à ceux de la solution
+(`-- @result Q1 [ordered] [names]`) ou exécute des requêtes de vérification
+isolées dans un SAVEPOINT. Syntaxe MySQL courante traduite (AUTO_INCREMENT,
+ENGINE, START TRANSACTION, DELIMITER, YEAR/MONTH/DATEDIFF/LEFT…).
+CSP : `'wasm-unsafe-eval'` ajouté pour WebAssembly.
 
 ## 10. Feuille de route
 

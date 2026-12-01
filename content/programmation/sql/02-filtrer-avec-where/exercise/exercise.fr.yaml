@@ -1,0 +1,44 @@
+number: 2
+title: "Les listes du service client"
+type: exercise
+story: |
+  Le service client de TechNova croule sous les demandes. Marc, le responsable
+  commercial, vous envoie sa liste de courses : « J'ai besoin de plusieurs
+  extractions **précises**, pas de toute la base ! »
+instructions: |
+  1. **Q1** — `nom` et `prix` des produits à **moins de 50 €** ;
+  2. **Q2** — `nom`, `prenom` et `ville` des clients habitant **Lyon, Paris ou
+     Nice** ;
+  3. **Q3** — `nom` des produits **en rupture de stock** (stock à 0) ;
+  4. **Q4** — `id`, `date_commande` et `statut` des commandes passées **du 1er
+     juin au 31 décembre 2025 inclus**, sauf celles **annulées** ;
+  5. **Q5** — `nom` et `prenom` des clients **qui n'ont pas d'e-mail** ;
+  6. **Q6** — `nom` des produits dont le nom **contient « USB »** ;
+  7. **Q7** — la liste des **villes** des clients, **sans doublon** et sans
+     la valeur NULL ;
+  8. **Q8** — `nom`, `prenom` et `salaire` des employés des services
+     **2 ou 3** qui gagnent **plus de 2 500 €**.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2 : `WHERE ville IN ('Lyon', 'Paris', 'Nice')`. Q4 : `BETWEEN` pour les
+    dates, puis `AND statut <> 'annulée'`.
+  - |
+    Q5 : `IS NULL`, jamais `= NULL`. Q6 : `LIKE '%USB%'`. Q7 :
+    `SELECT DISTINCT ville … WHERE ville IS NOT NULL`.
+  - |
+    Q8 : attention à la priorité ! `WHERE (id_service = 2 OR id_service = 3)
+    AND salaire > 2500`, ou plus simple : `id_service IN (2, 3) AND …`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `IN` est plus lisible qu'une suite de `OR` sur la même colonne.
+  - `BETWEEN` inclut ses bornes : parfait pour « du … au … inclus ».
+  - Sans parenthèses, Q8 aurait renvoyé tous les employés du service 2, même
+    ceux qui gagnent moins de 2 500 €.
+  - Q7 : `DISTINCT` garde une seule fois chaque ville. Sans le `IS NOT NULL`,
+    la valeur NULL (Jules Simon) apparaîtrait comme une « ville ».

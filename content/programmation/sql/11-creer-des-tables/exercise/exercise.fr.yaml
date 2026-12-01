@@ -1,0 +1,64 @@
+number: 11
+title: "Les fournisseurs de TechNova"
+type: exercise
+story: |
+  TechNova veut suivre ses **fournisseurs** et ses **approvisionnements**
+  (chaque livraison d'un produit par un fournisseur). Claire, la responsable
+  informatique, vous confie la création des tables : « Mets **toutes** les
+  contraintes : je ne veux pas de données incohérentes dans la base. »
+instructions: |
+  Schéma à créer :
+
+  - fournisseur (<u>id</u>, raison_sociale, siret, ville, email)
+  - approvisionnement (<u>#id_fournisseur, #id_produit, date_livraison</u>,
+    quantite, prix_achat)
+
+  Règles de gestion :
+
+  - l'`id` du fournisseur est **numéroté automatiquement** ;
+  - la `raison_sociale` et le `siret` (14 caractères) sont **obligatoires** ;
+    deux fournisseurs ne peuvent pas avoir **le même SIRET** ;
+  - un approvisionnement concerne un fournisseur et un produit **existants** ;
+  - la `quantite` est **strictement positive**, le `prix_achat` (montant en
+    euros) est obligatoire et **positif ou nul**, la `date_livraison` est une
+    date.
+
+  Travail demandé :
+
+  1. **Q1** — créez la table `fournisseur` ;
+  2. **Q2** — créez la table `approvisionnement` ;
+  3. **Q3** — ajoutez à la table `client` une colonne `telephone` (texte de 15
+     caractères au plus, facultative) ;
+  4. **Q4** — ajoutez à la table `produit` une colonne `actif`, booléen
+     obligatoire valant **vrai** par défaut ;
+  5. **Q5** — supprimez la table obsolète `ancien_catalogue`.
+
+  La vérification insère des données de test (valides et invalides) pour
+  contrôler chacune de vos contraintes.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    `CREATE TABLE fournisseur (id INT AUTO_INCREMENT PRIMARY KEY, raison_sociale
+    VARCHAR(100) NOT NULL, siret CHAR(14) NOT NULL UNIQUE, ville VARCHAR(50),
+    email VARCHAR(100));`
+  - |
+    Pour `approvisionnement` : la clé primaire composée s'écrit à la fin,
+    `PRIMARY KEY (id_fournisseur, id_produit, date_livraison)`, suivie de deux
+    `FOREIGN KEY (…) REFERENCES …(id)` ; `CHECK (quantite > 0)`.
+  - |
+    Q3 et Q4 : `ALTER TABLE client ADD telephone VARCHAR(15);` et
+    `ALTER TABLE produit ADD actif BOOLEAN NOT NULL DEFAULT TRUE;`.
+    Q5 : `DROP TABLE ancien_catalogue;`
+solutionAfterAttempts: 3
+solutionNotes: |
+  - `prix_achat` est un montant : `DECIMAL(8,2)`, jamais `FLOAT`.
+  - La date fait partie de la clé primaire : un même fournisseur peut livrer le
+    même produit plusieurs fois, mais pas deux fois le même jour (selon la
+    règle choisie ici).
+  - Sans `UNIQUE` sur `siret`, deux fiches pour la même entreprise pourraient
+    coexister : c'est la vérification qui insère deux fois le même SIRET.

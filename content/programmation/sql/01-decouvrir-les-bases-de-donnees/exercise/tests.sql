@@ -1,0 +1,8 @@
+-- @test Q1 : toutes les catégories
+-- @result Q1
+-- @test Q2 : nom et prix des produits
+-- @result Q2
+-- @test Q3 : prénom, nom et ville des clients
+-- @result Q3
+-- @test Q4 : nom, poste et date d'embauche des employés
+-- @result Q4

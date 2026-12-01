@@ -1,0 +1,39 @@
+number: 1
+title: "Premier jour chez TechNova"
+type: exercise
+story: |
+  Vous commencez votre stage de BTS SIO chez **TechNova**, une boutique en
+  ligne de matériel informatique. Claire, la responsable informatique, vous
+  donne un accès en lecture à la base de données : « Commence par explorer les
+  tables, et prépare-moi quelques listes simples. »
+instructions: |
+  Écrivez une requête sous chaque repère `-- Qn` :
+
+  1. **Q1** — tout le contenu de la table `categorie` ;
+  2. **Q2** — le `nom` et le `prix` de chaque produit ;
+  3. **Q3** — le `prenom`, le `nom` et la `ville` de chaque client, **dans cet
+     ordre de colonnes** ;
+  4. **Q4** — le `nom`, le `poste` et la `date_embauche` de chaque employé.
+
+  Le schéma de la base est rappelé en haut du fichier de départ. Cliquez sur
+  **Exécuter** pour voir vos résultats, puis sur **Vérifier**.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    La forme générale est `SELECT colonne1, colonne2 FROM table;`. Pour
+    toutes les colonnes : `SELECT * FROM table;`.
+  - |
+    Q3 : l'ordre des colonnes du résultat est celui du `SELECT` :
+    `SELECT prenom, nom, ville FROM client;`
+solutionAfterAttempts: 2
+solutionNotes: |
+  - `*` sélectionne toutes les colonnes, dans l'ordre de la table.
+  - L'ordre des colonnes cité après `SELECT` est l'ordre d'affichage.
+  - Remarquez les valeurs **NULL** dans la table `client` : Jules Simon n'a
+    renseigné ni e-mail ni ville. Ce n'est pas une chaîne vide, c'est
+    « aucune valeur ». Vous apprendrez à les traiter à la leçon 2.

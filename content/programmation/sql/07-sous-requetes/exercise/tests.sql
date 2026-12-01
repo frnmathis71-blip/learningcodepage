@@ -1,0 +1,16 @@
+-- @test Q1 : produits au-dessus du prix moyen
+-- @result Q1
+-- @test Q2 : produit(s) le(s) plus cher(s)
+-- @result Q2
+-- @test Q3 : clients ayant commandé en 2026
+-- @result Q3
+-- @test Q4 : produits jamais commandés
+-- @result Q4
+-- @test Q5 : catégories avec un produit en rupture
+-- @result Q5
+-- @test Q6 : produits au-dessus de la moyenne de leur catégorie
+-- @result Q6
+-- @test Q7 : nombre moyen de commandes par client
+-- @result Q7 names
+-- @test Q8 : client(s) ayant le plus de commandes
+-- @result Q8 names

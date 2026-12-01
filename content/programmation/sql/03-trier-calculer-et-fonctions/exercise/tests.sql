@@ -1,0 +1,16 @@
+-- @test Q1 : produits triés par prix décroissant
+-- @result Q1 ordered
+-- @test Q2 : les 3 produits les plus chers
+-- @result Q2 ordered
+-- @test Q3 : colonne prix_ttc arrondie
+-- @result Q3 names
+-- @test Q4 : colonne client « NOM Prénom » triée
+-- @result Q4 ordered names
+-- @test Q5 : valeur du stock décroissante
+-- @result Q5 ordered names
+-- @test Q6 : niveau de salaire
+-- @result Q6 names
+-- @test Q7 : commandes de 2026
+-- @result Q7
+-- @test Q8 : deuxième page de clients
+-- @result Q8 ordered

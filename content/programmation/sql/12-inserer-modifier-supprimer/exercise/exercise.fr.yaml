@@ -1,0 +1,53 @@
+number: 12
+title: "La mise à jour du catalogue"
+type: exercise
+story: |
+  Grande journée chez TechNova : nouveau rayon, nouveaux clients, hausse des
+  prix du réseau, nettoyage des commandes annulées… La base doit refléter
+  tout ça **avant ce soir**. Chaque instruction modifie la base : exécutez-les
+  **dans l'ordre** des questions.
+instructions: |
+  1. **Q1** — ajoutez la catégorie **« Imprimantes »** ;
+  2. **Q2** — ajoutez le produit **« Imprimante laser »**, à **189 €**, stock
+     **10**, dans la catégorie Imprimantes (retrouvez son `id` par une
+     sous-requête) ;
+  3. **Q3** — ajoutez, **en une seule instruction**, deux clients inscrits le
+     **2026-03-12** : Tom **Fabre** (tom.fabre@mail.fr, Rennes, 35000) et Ana
+     **Lemoine** (sans e-mail, Brest, 29200) ;
+  4. **Q4** — augmentez de **5 %** le prix des produits de la catégorie
+     **« Réseau »**, arrondi à 2 décimales ;
+  5. **Q5** — passez au statut **« livrée »** toutes les commandes
+     **« expédiée »** ;
+  6. **Q6** — le client **Jules Simon** habite désormais à **Toulouse**
+     (code postal **31000**) : mettez à jour sa fiche ;
+  7. **Q7** — supprimez les commandes **annulées** (et ce qui doit l'être pour
+     que la base l'accepte) ;
+  8. **Q8** — copiez dans la table `client_inactif (id_client, nom, prenom)`,
+     déjà créée, tous les clients qui n'ont **aucune** commande (à ce stade).
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2 : `INSERT INTO produit (nom, prix, stock, id_categorie) VALUES
+    ('Imprimante laser', 189, 10, (SELECT id FROM categorie WHERE libelle =
+    'Imprimantes'));`
+  - |
+    Q4 : `UPDATE produit SET prix = ROUND(prix * 1.05, 2) WHERE id_categorie =
+    (SELECT …)`. Q6 : un seul `UPDATE` avec deux colonnes dans le `SET`, et un
+    `WHERE` sur le nom **et** le prénom.
+  - |
+    Q7 : la base refuse de supprimer une commande qui a des lignes. Supprimez
+    d'abord les lignes des commandes annulées (`WHERE id_commande IN (SELECT id
+    FROM commande WHERE statut = 'annulée')`), puis les commandes. Q8 :
+    `INSERT INTO client_inactif (…) SELECT … WHERE NOT EXISTS (…)`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q2 : la sous-requête évite de deviner l'`id` (7) de la nouvelle catégorie.
+  - Q7 : l'ordre enfants → parents est imposé par la clé étrangère de
+    `ligne_commande`.
+  - Q8 : Hugo Petit, dont la seule commande était annulée, fait maintenant
+    partie des inactifs, tout comme les deux nouveaux clients.

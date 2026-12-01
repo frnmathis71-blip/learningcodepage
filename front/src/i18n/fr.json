@@ -105,5 +105,14 @@
   "lock.confirm": "Déverrouiller « {title} » sans avoir terminé la leçon précédente ?",
   "preview.title": "Aperçu de la page",
   "preview.empty": "Cliquez sur « Exécuter » pour afficher la page. Vous pourrez ensuite interagir avec elle.",
-  "exercise.providedFile": "Fichier fourni :"
+  "exercise.providedFile": "Fichier fourni :",
+  "exercise.providedDatabase": "Base de données de l'exercice (cliquer pour afficher) :",
+  "sql.title": "Résultats",
+  "sql.empty": "Aucune instruction exécutée. Écrivez une requête puis cliquez sur « Exécuter ».",
+  "sql.line": "ligne {n}",
+  "sql.error": "Erreur SQL : {message}",
+  "sql.rows": "{n} ligne(s)",
+  "sql.truncated": "seules les {n} premières sont affichées",
+  "sql.changes": "{n} ligne(s) concernée(s)",
+  "sql.ok": "Instruction exécutée."
 }

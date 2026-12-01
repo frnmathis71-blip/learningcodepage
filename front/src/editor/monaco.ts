@@ -4,13 +4,15 @@
  * Ce module n'est importé QUE par CodeEditor.tsx, lui-même chargé à la
  * demande : Monaco (plusieurs Mo) n'est jamais téléchargé sur les pages de cours.
  *
- * On importe uniquement le cœur de l'éditeur + TypeScript, au lieu des
+ * On importe uniquement le cœur de l'éditeur + TypeScript (et SQL), au lieu des
  * ~80 langages fournis, pour alléger le fichier.
  */
 import * as monaco from 'monaco-editor/editor';
 import './contributions';
 import 'monaco-editor/languages/definitions/typescript/register';
 import 'monaco-editor/languages/definitions/javascript/register';
+// SQL : coloration seulement (pas de worker d'analyse).
+import 'monaco-editor/languages/definitions/sql/register';
 import * as tsLanguage from 'monaco-editor/languages/features/typescript/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import TsWorker from 'monaco-editor/languages/features/typescript/ts.worker?worker';

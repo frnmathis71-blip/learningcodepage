@@ -1,0 +1,52 @@
+number: 5
+title: "Recoller les morceaux"
+type: exercise
+story: |
+  Les extractions de Marc ne lui suffisent plus : des numéros comme
+  `id_categorie = 3` ou `id_client = 6`, « ça ne parle à personne ! ». Il veut
+  des **noms**, des **libellés**, et des liens entre clients, commandes et
+  produits.
+instructions: |
+  1. **Q1** — `nom` du produit et `libelle` de sa catégorie, pour tous les
+     produits **qui ont une catégorie** ;
+  2. **Q2** — `id` et `date_commande` des commandes **non livrées**, avec le
+     `nom` et le `prenom` du client ;
+  3. **Q3** — le `nom` des produits (sans doublon) achetés par la cliente
+     **Alice Durand** ;
+  4. **Q4** — `nom`, `prenom` et `nb_commandes` des clients ayant passé au
+     moins une commande, triés par nombre décroissant puis par nom ;
+  5. **Q5** — `libelle` et `chiffre_affaires` (somme de quantité × prix
+     unitaire) par catégorie, **pour les commandes livrées**, du plus grand
+     chiffre d'affaires au plus petit ;
+  6. **Q6** — `employe` (nom de l'employé) et `responsable` (nom de son
+     responsable) ;
+  7. **Q7** — `employe` (nom de l'employé) et `service` (nom de son service) ;
+  8. **Q8** — `nom` et `prenom` des clients (sans doublon) ayant acheté au
+     moins un produit de la catégorie **« Réseau »**.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2 : `FROM commande c JOIN client cl ON c.id_client = cl.id WHERE c.statut
+    <> 'livrée'`. Q3 et Q8 : suivez le chemin client → commande →
+    ligne_commande → produit (→ categorie), et ajoutez `DISTINCT`.
+  - |
+    Q4 : `GROUP BY cl.id, cl.nom, cl.prenom` puis
+    `ORDER BY nb_commandes DESC, cl.nom`. Q5 : quatre tables, un `WHERE` sur le
+    statut, `GROUP BY ca.id, ca.libelle`.
+  - |
+    Q6 : auto-jointure, `FROM employe e JOIN employe r ON e.id_responsable =
+    r.id`, puis `SELECT e.nom AS employe, r.nom AS responsable`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q1 : la station d'accueil (sans catégorie) disparaît, c'est le
+    comportement d'une jointure **interne**.
+  - Q4 : les 3 clients qui n'ont jamais commandé n'apparaissent pas. Pour les
+    voir avec 0 commande, il faudra une jointure externe (leçon 6).
+  - Q6 : la directrice n'a pas de responsable (`id_responsable` NULL) : elle
+    n'apparaît pas comme « employé », seulement comme « responsable ».
+  - Q7 : `e.nom` et `s.nom` portent le même nom de colonne, d'où les alias.

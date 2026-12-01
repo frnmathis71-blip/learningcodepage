@@ -1,0 +1,90 @@
+number: 19
+title: "Étude de cas : VéloCité"
+type: recap
+story: |
+  **VéloCité** gère des vélos en libre-service répartis dans cinq stations.
+  Vous êtes développeur ou développeuse dans l'ESN chargée de faire évoluer
+  son application. Le responsable du projet vous transmet une série de
+  demandes, des statistiques jusqu'aux règles automatiques de location.
+instructions: |
+  Exécutez les questions **dans l'ordre**. Les déclencheurs s'écrivent avec la
+  syntaxe SQLite (`WHEN`, `RAISE`) ; l'équivalent MySQL est donné dans la
+  correction.
+
+  **Partie A — Interroger la base**
+
+  1. **Q1** — `numero` et `modele` des vélos **électriques disponibles** à la
+     station **« Gare »** ;
+  2. **Q2** — `nom` de **chaque** station et `nb_departs` (nombre de locations
+     parties de cette station, 0 si aucune), du plus grand nombre au plus
+     petit, puis par nom ;
+  3. **Q3** — `mois` (numéro) et `chiffre_affaires` (somme des montants) de
+     chaque mois de **2026**, par mois croissant ;
+  4. **Q4** — `nom` et `prenom` des abonnés qui n'ont **jamais loué de vélo
+     électrique** ;
+  5. **Q5** — `numero` et `nb_locations` du ou des vélos **les plus loués**.
+
+  **Partie B — Faire évoluer la base**
+
+  6. **Q6** — créez la table `reparation (id, #id_velo, date_reparation,
+     description, cout)` : identifiant automatique, toutes les colonnes
+     obligatoires, coût en euros **positif ou nul**, vélo existant ;
+  7. **Q7** — mettez à l'état **« maintenance »** les vélos **disponibles**
+     qui ont parcouru **plus de 2 000 km**.
+
+  **Partie C — Automatiser**
+
+  8. **Q8** — `trg_location_controle` : **refusez** (message `'Vélo
+     indisponible'`) l'enregistrement d'une location si le vélo n'est pas à
+     l'état « disponible » ;
+  9. **Q9** — `trg_location_etat` : après l'enregistrement d'une location,
+     passez le vélo à l'état **« loué »**.
+
+  **Partie D — Une vue pour l'application mobile**
+
+  10. **Q10** — créez la vue `v_stations` : `station` (nom) et
+      `velos_disponibles` (nombre de vélos à l'état « disponible ») pour
+      **chaque** station, y compris celles qui n'en ont aucun.
+steps:
+  - type: code
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2 et Q10 : « chaque station, y compris 0 » → `station LEFT JOIN …` et
+    `COUNT(colonne_de_droite)`. Pour Q10, la condition sur l'état va dans le
+    `ON` du `LEFT JOIN`.
+  - |
+    Q3 : `MONTH(date_location) AS mois`, `SUM(montant)`, `GROUP BY` sur le mois.
+    Q4 : `NOT EXISTS` sur les locations de l'abonné jointes aux vélos
+    électriques. Q5 : `HAVING COUNT(*) = (SELECT MAX(nb) FROM (…) AS t)`.
+  - |
+    Q8 : `BEFORE INSERT ON location FOR EACH ROW WHEN (SELECT etat FROM velo
+    WHERE id = NEW.id_velo) <> 'disponible' BEGIN SELECT RAISE(ABORT, 'Vélo
+    indisponible'); END;`. Q9 : `AFTER INSERT`, puis un `UPDATE velo …
+    WHERE id = NEW.id_velo`.
+solutionAfterAttempts: 4
+solutionNotes: |
+  - Q3 : la location en cours (montant NULL) est ignorée par `SUM`.
+  - Q6 : `DECIMAL(7,2)` pour un montant, `CHECK (cout >= 0)`, clé étrangère
+    vers `velo`.
+  - Q8 en **MySQL** :
+
+    ```sql
+    DELIMITER //
+    CREATE TRIGGER trg_location_controle
+    BEFORE INSERT ON location
+    FOR EACH ROW
+    BEGIN
+      DECLARE v_etat VARCHAR(20);
+      SELECT etat INTO v_etat FROM velo WHERE id = NEW.id_velo;
+      IF v_etat <> 'disponible' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Vélo indisponible';
+      END IF;
+    END //
+    DELIMITER ;
+    ```
+  - Pour aller plus loin : qui doit avoir le droit d'insérer dans `location` ?
+    (Le compte de l'application, avec `GRANT INSERT ON velocite.location`, et
+    les requêtes de l'application en `prepare` / `execute`.)

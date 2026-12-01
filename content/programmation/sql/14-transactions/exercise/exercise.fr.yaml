@@ -1,0 +1,47 @@
+number: 14
+title: "La banque coopérative"
+type: exercise
+story: |
+  TechNova héberge aussi l'application de gestion de la **banque coopérative**
+  de son comité d'entreprise. Les opérations sur les comptes doivent être
+  **irréprochables** : un virement à moitié fait, c'est de l'argent qui
+  disparaît.
+instructions: |
+  Base : `compte (id, titulaire, solde)` avec la contrainte `solde >= 0`, et
+  `operation (id, #id_compte, date_op, montant, libelle)` — un débit a un
+  montant **négatif**. Exécutez les questions **dans l'ordre**, chacune dans sa
+  propre transaction.
+
+  1. **Q1** — dans une transaction **validée**, virez **150 €** du compte **1**
+     vers le compte **2** : mettez à jour les deux soldes et enregistrez les
+     deux opérations du **2026-03-12** (`-150`, libellé `'Virement vers 2'` ;
+     `150`, libellé `'Virement de 1'`) ;
+  2. **Q2** — un collègue s'est trompé : ouvrez une transaction, exécutez sa
+     requête `DELETE FROM operation;`, puis **annulez** la transaction ;
+  3. **Q3** — dans une transaction : enregistrez un dépôt de **500 €** sur le
+     compte **3** (solde et opération `'Dépôt'` du 2026-03-12), posez un point
+     de sauvegarde `avant_frais`, retirez par erreur **50 €** de frais du compte
+     3, revenez au point de sauvegarde, puis **validez**.
+steps:
+  - type: code
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q1 : `START TRANSACTION;` puis deux `UPDATE compte SET solde = solde ± 150
+    WHERE id = …;`, deux `INSERT INTO operation (id_compte, date_op, montant,
+    libelle) VALUES …;`, et `COMMIT;`.
+  - |
+    Q2 : `START TRANSACTION; DELETE FROM operation; ROLLBACK;` — sans le
+    `START TRANSACTION`, le `DELETE` serait validé immédiatement (autocommit).
+  - |
+    Q3 : `SAVEPOINT avant_frais;` puis, après l'erreur,
+    `ROLLBACK TO avant_frais;` et enfin `COMMIT;`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q1 : si une erreur survenait entre les deux `UPDATE`, un `ROLLBACK`
+    remettrait les soldes d'origine : c'est l'**atomicité**.
+  - Q2 : un `ROLLBACK` annule tout depuis le `START TRANSACTION`.
+  - Q3 : `ROLLBACK TO` n'annule que ce qui suit le point de sauvegarde ; le
+    dépôt, fait avant, est conservé par le `COMMIT`.

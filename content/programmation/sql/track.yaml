@@ -1,0 +1,11 @@
+# Parcours SQL : le niveau attendu au BTS SIO option SLAM.
+# Le code est exécuté par SQLite (sql.js) dans le navigateur ; le cours
+# enseigne la syntaxe MySQL et signale chaque différence (encadrés MYSQL).
+title: SQL
+description: "Interroger, créer et sécuriser une base de données relationnelle : tout le SQL du BTS SIO SLAM, de SELECT aux déclencheurs."
+order: 3
+kind: code
+code:
+  runner: sql               # voir front/src/runners/sql/
+  editorLanguage: sql
+  fileExtension: sql

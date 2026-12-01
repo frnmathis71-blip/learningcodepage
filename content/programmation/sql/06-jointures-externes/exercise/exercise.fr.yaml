@@ -1,0 +1,47 @@
+number: 6
+title: "Ceux qu'on oublie"
+type: exercise
+story: |
+  La directrice veut relancer les clients inactifs et faire le ménage dans le
+  catalogue : « Je veux voir **aussi** ce qui est vide : les clients qui
+  n'achètent pas, les produits qui ne se vendent pas, les services sans
+  personne. »
+instructions: |
+  1. **Q1** — `libelle` de **chaque** catégorie et `nom` de ses produits
+     (NULL pour une catégorie sans produit) ;
+  2. **Q2** — `nom` et `prenom` des clients qui n'ont **jamais** passé de
+     commande ;
+  3. **Q3** — `nom`, `prenom` et `nb_commandes` de **tous** les clients
+     (0 pour ceux qui n'ont jamais commandé) ;
+  4. **Q4** — `nom` des produits qui n'ont **jamais** été commandés ;
+  5. **Q5** — `libelle` et `nb_produits` de **chaque** catégorie ;
+  6. **Q6** — `nom` des services qui n'ont **aucun** employé ;
+  7. **Q7** — `employe` (nom) et `responsable` (nom du responsable) de **tous**
+     les employés ; afficher `'aucun'` pour celui qui n'a pas de responsable ;
+  8. **Q8** — `nom`, `prenom` et `total` dépensé par **chaque** client, en ne
+     comptant **pas** les commandes annulées (0 si rien), du plus grand total au
+     plus petit, puis par nom.
+steps:
+  - type: code
+    database: technova
+    timeoutMs: 5000
+    validation:
+      - kind: runtime
+hints:
+  - |
+    Q2, Q4, Q6 : `FROM table_a_garder a LEFT JOIN autre b ON … WHERE b.id IS
+    NULL` (pour Q4, testez `lc.id_produit IS NULL`).
+  - |
+    Q3 et Q5 : `COUNT(c.id)` et non `COUNT(*)`. Q7 :
+    `COALESCE(r.nom, 'aucun') AS responsable` avec une auto-jointure externe.
+  - |
+    Q8 : `client LEFT JOIN commande c ON c.id_client = cl.id AND c.statut <>
+    'annulée' LEFT JOIN ligne_commande lc ON …`, puis
+    `COALESCE(SUM(lc.quantite * lc.prix_unitaire), 0) AS total`.
+solutionAfterAttempts: 3
+solutionNotes: |
+  - Q3 : `COUNT(*)` donnerait 1 aux clients sans commande.
+  - Q8 : Hugo Petit n'a qu'une commande, annulée. Avec la condition sur le
+    statut dans le `WHERE`, il disparaîtrait ; dans le `ON`, il reste avec 0.
+  - Q7 : une auto-jointure peut aussi être externe : `employe e LEFT JOIN
+    employe r ON e.id_responsable = r.id`.

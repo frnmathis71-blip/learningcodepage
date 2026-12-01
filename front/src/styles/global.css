@@ -487,6 +487,77 @@ a {
   font-family: var(--font);
   font-size: 0.85rem;
 }
+/* Schéma relationnel (MLD) dans les cours SQL : clé primaire soulignée. */
+.prose .mld {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.9;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.prose .mld p {
+  margin: 0;
+}
+
+/* ─── Résultats SQL ─────────────────────────────────────────────────────── */
+.console:has(.sql-results) {
+  max-height: 480px;
+}
+.sql-statement {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.sql-statement:last-child {
+  border-bottom: 0;
+}
+.sql-section {
+  margin: 6px 0 2px;
+  font-family: var(--font);
+  font-size: 0.9rem;
+}
+.sql-meta {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sql-meta code {
+  font-size: inherit;
+}
+.sql-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.sql-table {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  background: var(--surface);
+}
+.sql-table th,
+.sql-table td {
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.sql-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.sql-table td.num {
+  text-align: right;
+}
+.sql-null {
+  color: var(--muted);
+  font-style: italic;
+}
+
 .diagnostics,
 .outcomes,
 .tests {

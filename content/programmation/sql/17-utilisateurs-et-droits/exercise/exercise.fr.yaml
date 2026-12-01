@@ -1,0 +1,64 @@
+number: 17
+title: "Qui a accès à quoi ?"
+type: exercise
+story: |
+  Un audit de sécurité chez TechNova révèle que le site web se connecte à la
+  base avec le compte **root**, et que le stagiaire peut lire les salaires.
+  Claire vous charge de remettre de l'ordre dans les comptes et les droits.
+steps:
+  - type: qcm
+    title: "Les bons droits"
+    questions:
+      - prompt: "Le site web n'a besoin que de lire les produits. Quelle instruction est la plus adaptée ?"
+        choices: ["GRANT SELECT ON technova.produit TO 'app_web'@'localhost';", "GRANT ALL PRIVILEGES ON *.* TO 'app_web'@'localhost';", "GRANT SELECT ON *.* TO 'app_web'@'%';", "GRANT SELECT, DELETE ON technova.* TO 'app_web'@'localhost';"]
+        answer: 0
+        explanation: "Principe du moindre privilège : uniquement SELECT, uniquement sur la table utile, uniquement depuis le serveur local."
+      - prompt: "Quelle instruction retire au compte stagiaire le droit de modifier les commandes ?"
+        choices: ["REVOKE UPDATE ON technova.commande FROM 'stagiaire'@'localhost';", "REVOKE UPDATE ON technova.commande TO 'stagiaire'@'localhost';", "GRANT NOT UPDATE ON technova.commande TO 'stagiaire'@'localhost';", "DELETE GRANT UPDATE FROM 'stagiaire'@'localhost';"]
+        answer: 0
+        explanation: "GRANT … TO, mais REVOKE … FROM."
+      - prompt: "L'accueil doit voir le nom, le prénom et le poste des employés, mais pas leur salaire. Quelle solution convient ?"
+        choices: ["Un droit SELECT sur ces colonnes, ou sur une vue sans le salaire", "Un droit SELECT sur toute la table employe", "Supprimer la colonne salaire", "Donner le mot de passe root à l'accueil"]
+        answer: 0
+        explanation: "Droits par colonne (GRANT SELECT (nom, prenom, poste) ON …) ou vue de sécurité : les deux masquent le salaire."
+      - prompt: "Que désigne 'claire'@'192.168.10.%' ?"
+        choices: ["Le compte claire, autorisé à se connecter depuis les adresses 192.168.10.x", "Le compte claire, sur toutes les bases commençant par 192", "Un rôle nommé claire", "Une erreur de syntaxe"]
+        answer: 0
+        explanation: "Un compte MySQL est un couple nom@hôte ; % est un joker sur l'adresse d'origine."
+      - prompt: "Pourquoi ne faut-il jamais utiliser le compte root dans le code d'une application ?"
+        choices: ["Si l'application est compromise, l'attaquant obtient tous les droits sur tout le serveur", "Parce que root est plus lent", "Parce que root ne peut pas lire les tables", "Parce que root n'a pas de mot de passe"]
+        answer: 0
+        explanation: "Moindre privilège : une injection SQL avec le compte root pourrait supprimer toutes les bases ou créer des comptes."
+      - prompt: "Dix commerciaux ont exactement les mêmes besoins. Quelle est la meilleure organisation ?"
+        choices: ["Créer un rôle r_commercial avec les droits, et l'attribuer à chacun", "Partager un seul compte entre les dix", "Donner ALL PRIVILEGES à chacun", "Faire 10 fois la même série de GRANT, sans rôle"]
+        answer: 0
+        explanation: "Un rôle centralise les droits ; chaque personne garde un compte nominatif (traçabilité)."
+      - prompt: "Comment stocker le mot de passe des clients du site ?"
+        choices: ["Haché avec password_hash() en PHP, dans une colonne VARCHAR(255)", "En clair, pour pouvoir le renvoyer par e-mail", "Chiffré avec une clé stockée dans le code", "En MD5"]
+        answer: 0
+        explanation: "Un hachage lent et salé (bcrypt / argon2 via password_hash) ; on vérifie avec password_verify. MD5 est cassé."
+      - prompt: "Selon le RGPD, quelle mesure respecte le principe de minimisation ?"
+        choices: ["Ne pas demander la date de naissance si elle n'est pas utile au service", "Garder toutes les données indéfiniment, au cas où", "Copier la base de production sur les postes des développeurs", "Ajouter une colonne pour chaque information disponible"]
+        answer: 0
+        explanation: "Minimisation : ne collecter et conserver que les données nécessaires à la finalité du traitement."
+      - prompt: "À quoi sert WITH GRANT OPTION ?"
+        choices: ["À permettre à l'utilisateur de transmettre ses droits à d'autres", "À donner tous les droits", "À retirer un droit", "À créer un utilisateur"]
+        answer: 0
+        explanation: "Un compte WITH GRANT OPTION peut lui-même faire des GRANT : à réserver aux administrateurs."
+  - type: saisie
+    title: "Les instructions"
+    questions:
+      - prompt: "Quelle instruction SQL donne des droits à un utilisateur ?"
+        accept: ["GRANT"]
+      - prompt: "Quelle instruction SQL retire des droits à un utilisateur ?"
+        accept: ["REVOKE"]
+      - prompt: "Quel privilège autorise à appeler les procédures stockées ?"
+        accept: ["EXECUTE"]
+      - prompt: "Quelle commande (outil en ligne de commande) sauvegarde une base MySQL dans un fichier .sql ?"
+        accept: ["mysqldump"]
+      - prompt: "Complétez : CREATE USER 'app'@'localhost' __________ BY 'motdepasse';"
+        accept: ["IDENTIFIED"]
+hints:
+  - "Moindre privilège : le minimum de droits, sur le minimum de tables, depuis le minimum d'hôtes."
+  - "GRANT … TO …, REVOKE … FROM …"
+solutionAfterAttempts: 2

@@ -1,0 +1,12 @@
+-- @test Q1 : annuaire clients et employés, trié
+-- @result Q1 ordered
+-- @test Q2 : produits chers ou en rupture
+-- @result Q2
+-- @test Q3 : clients fidèles (2025 et 2026)
+-- @result Q3
+-- @test Q4 : clients de 2025 non revenus en 2026
+-- @result Q4
+-- @test Q5 : produits communs aux clients 1 et 2
+-- @result Q5
+-- @test Q6 : division, tous les produits Réseau
+-- @result Q6
